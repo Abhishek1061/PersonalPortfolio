@@ -1,34 +1,8 @@
 const PROFILE_URL = "./data/profile.json";
-const GITHUB_USER = "Abhishek1061";
-const GITHUB_PROFILE_URL = `https://api.github.com/users/${GITHUB_USER}`;
-const GITHUB_REPOS_URL = `https://api.github.com/users/${GITHUB_USER}/repos?per_page=100&sort=updated`;
-const EXCLUDED_REPOS = new Set([
-  "free-for-dev",
-  "git-demo",
-  "git-tutorial",
-  "localrepo",
-  "test",
-  "gitProject",
-  "first-contributions",
-  "markdown-here",
-  "typed.js",
-  "javascript-course",
-  "Angular_Notes",
-  "AngularJson",
-  "Java_Practice",
-  "HomePage_MiniProject",
-  "AddToCart_Mini_Project",
-  "Temperature_Converter_Angular_Project",
-  "excursion",
-  "personalnest-website",
-  "My_Portfolio",
-  "Portfolio"
-]);
+const GENERATED_PROJECTS_URL = "./data/projects.generated.json";
 
 const state = {
-  profile: null,
-  repos: [],
-  activeLanguage: "All"
+  profile: null
 };
 
 const el = {
@@ -57,7 +31,6 @@ const el = {
   skillsGrid: document.querySelector("#skills-grid"),
   featuredProjects: document.querySelector("#featured-projects"),
   liveProjects: document.querySelector("#live-projects"),
-  repoFilters: document.querySelector("#repo-filters"),
   repoStatus: document.querySelector("#repo-status"),
   certificationList: document.querySelector("#certification-list"),
   educationList: document.querySelector("#education-list")
@@ -124,7 +97,7 @@ async function init() {
     renderExperience(profile.experience);
     renderSkills(profile.skills);
     renderFeaturedProjects(profile.projects);
-    renderCertifications(profile.certifications);
+    renderCertifications(profile.certifications, profile.awards ?? []);
     renderEducation(profile.education);
   } catch (error) {
     console.error("Profile data error:", error);
@@ -133,34 +106,32 @@ async function init() {
     return;
   }
 
-  await loadGithubData();
+  await loadSelectedProjects();
 }
 
-async function loadGithubData() {
+async function loadSelectedProjects() {
   try {
-    const [githubProfile, githubRepos] = await Promise.all([
-      fetchJson(GITHUB_PROFILE_URL),
-      fetchJson(GITHUB_REPOS_URL)
-    ]);
+    const projectData = await fetchJson(GENERATED_PROJECTS_URL);
+    renderSelectedGithubProjects(projectData.projects ?? []);
 
-    state.repos = githubRepos.filter(
-      (repo) => !repo.fork && !EXCLUDED_REPOS.has(repo.name)
-    );
-    applyGithubProfile(githubProfile);
-    renderGithubMetrics(githubProfile);
-    renderRepoFilters(state.repos);
-    renderLiveProjects();
+    if (projectData.lastScannedAt) {
+      const scannedDate = formatDate(projectData.lastScannedAt);
+      const selectedCount = projectData.selectedRepositoryCount ?? projectData.projects?.length ?? 0;
+      el.repoStatus.textContent = `Last project scan: ${scannedDate}. ${selectedCount} GitHub project${selectedCount === 1 ? "" : "s"} selected.`;
+    } else {
+      el.repoStatus.textContent = "The first AI project scan will appear here after the GitHub Actions workflow runs.";
+    }
   } catch (error) {
-    console.error("GitHub fetch error:", error);
+    console.error("Generated projects error:", error);
     el.repoStatus.textContent =
-      "Live GitHub data is currently unavailable. Featured projects are still shown above.";
+      "Selected GitHub projects are temporarily unavailable. Highlighted projects are still shown above.";
   }
 }
 
 async function fetchJson(url) {
   const response = await fetch(url, {
     headers: {
-      Accept: "application/vnd.github+json"
+      Accept: "application/json"
     }
   });
 
@@ -172,7 +143,7 @@ async function fetchJson(url) {
 }
 
 function renderProfile(profile) {
-  document.title = `${profile.name} | Java Full Stack Developer`;
+  document.title = `${profile.name} | Software Engineer`;
   el.brandName.textContent = profile.name.split(" ")[0];
   el.name.textContent = profile.name;
   el.headline.textContent = profile.headline;
@@ -205,13 +176,12 @@ function renderProfile(profile) {
 function renderBaseMetrics(profile) {
   const firstRole = profile.experience[0];
   const years = yearsSince(firstRole.startDate);
-  const certCount = profile.certifications.length;
 
   const cards = [
     { value: `${years}+`, label: "Years Experience" },
-    { value: "25+", label: "Java Classes Refactored" },
-    { value: "2400+", label: "Legacy Lines Removed" },
-    { value: `${certCount}`, label: "Certifications" }
+    { value: "21", label: "Application Components" },
+    { value: "25%", label: "UI Performance Improvement" },
+    { value: "2,400+", label: "Deprecated Lines Removed" }
   ];
 
   el.metricsGrid.innerHTML = cards
@@ -224,28 +194,6 @@ function renderBaseMetrics(profile) {
       `
     )
     .join("");
-}
-
-function renderGithubMetrics(githubProfile) {
-  const repoCard = makeMetricCard(`${githubProfile.public_repos}`, "Public Repositories");
-  const followerCard = makeMetricCard(`${githubProfile.followers}`, "GitHub Followers");
-
-  el.metricsGrid.insertAdjacentHTML("beforeend", repoCard + followerCard);
-}
-
-function makeMetricCard(value, label) {
-  return `
-    <article class="metric-card panel">
-      <span class="metric-value">${value}</span>
-      <span class="metric-label">${label}</span>
-    </article>
-  `;
-}
-
-function applyGithubProfile(githubProfile) {
-  if (githubProfile.avatar_url) {
-    el.avatar.src = githubProfile.avatar_url;
-  }
 }
 
 function renderAchievements(achievements) {
@@ -304,14 +252,14 @@ function renderFeaturedProjects(projects) {
         <article class="project-card panel premium-card">
           <div class="project-head">
             <span class="project-type">${escapeHtml(projectType)}</span>
-            <a class="project-link" href="${project.repo}" target="_blank" rel="noreferrer">Repo</a>
+            <a class="project-link" href="${escapeHtml(project.repo)}" target="_blank" rel="noopener noreferrer">Open project ↗</a>
           </div>
           <h3>${escapeHtml(project.name)}</h3>
           <p class="project-description">${escapeHtml(project.description)}</p>
           <div class="chip-list">${tags}</div>
           <div class="project-meta">
             <span>${escapeHtml(project.period)}</span>
-            <span class="impact-pill">Impact-driven</span>
+            <span class="impact-pill">Featured</span>
           </div>
         </article>
       `;
@@ -319,93 +267,50 @@ function renderFeaturedProjects(projects) {
     .join("");
 }
 
-function renderRepoFilters(repos) {
-  const languageSet = new Set(["All"]);
-
-  repos.forEach((repo) => {
-    if (repo.language) {
-      languageSet.add(repo.language);
-    }
-  });
-
-  const ordered = [...languageSet].sort((a, b) => {
-    if (a === "All") return -1;
-    if (b === "All") return 1;
-    return a.localeCompare(b);
-  });
-
-  el.repoFilters.innerHTML = ordered
-    .map(
-      (lang) => `
-        <button
-          type="button"
-          class="chip filter-chip ${lang === state.activeLanguage ? "active" : ""}"
-          data-language="${escapeHtml(lang)}"
-        >
-          ${escapeHtml(lang)}
-        </button>
-      `
-    )
-    .join("");
-
-  el.repoFilters.querySelectorAll(".filter-chip").forEach((button) => {
-    button.addEventListener("click", () => {
-      state.activeLanguage = button.dataset.language ?? "All";
-      renderRepoFilters(state.repos);
-      renderLiveProjects();
-    });
-  });
-}
-
-function renderLiveProjects() {
-  const sorted = [...state.repos].sort((a, b) => new Date(b.updated_at) - new Date(a.updated_at));
-
-  const filtered = sorted.filter((repo) => {
-    if (state.activeLanguage === "All") {
-      return true;
-    }
-    return repo.language === state.activeLanguage;
-  });
-
-  if (filtered.length === 0) {
-    el.liveProjects.innerHTML = "";
-    el.repoStatus.textContent = "No repositories match this language filter.";
+function renderSelectedGithubProjects(projects) {
+  if (!Array.isArray(projects) || projects.length === 0) {
+    el.liveProjects.innerHTML = `
+      <article class="project-empty panel">
+        <h3>No additional repositories selected yet</h3>
+        <p>A focused selection will appear here after the first successful project scan.</p>
+      </article>
+    `;
     return;
   }
 
-  el.liveProjects.innerHTML = filtered
-    .map((repo) => {
-      const description = repo.description || "Repository available on GitHub.";
-      const language = repo.language || "Mixed";
-      const updated = formatDate(repo.updated_at);
-      const repoType = ["Java", "Spring Boot", "Kotlin", "Python"].includes(language)
-        ? "Backend / API"
-        : language === "JavaScript" || language === "HTML"
-          ? "Frontend / UI"
-          : "Learning / Practice";
+  el.liveProjects.innerHTML = projects
+    .map((project) => {
+      const technologies = Array.isArray(project.technologies) ? project.technologies : [];
+      const tags = technologies.map((technology) => `<span class="chip">${escapeHtml(technology)}</span>`).join("");
+      const updated = project.updatedAt ? formatDate(project.updatedAt) : "Recently updated";
+      const demoLink = project.homepage
+        ? `<a class="project-link" href="${escapeHtml(project.homepage)}" target="_blank" rel="noopener noreferrer">Live demo ↗</a>`
+        : "";
 
       return `
         <article class="project-card panel premium-card">
           <div class="project-head">
-            <span class="project-type">${escapeHtml(repoType)}</span>
-            <a class="project-link" href="${repo.html_url}" target="_blank" rel="noreferrer">Open</a>
+            <span class="project-type">AI-selected</span>
+            <div class="project-links">
+              ${demoLink}
+              <a class="project-link" href="${escapeHtml(project.url)}" target="_blank" rel="noopener noreferrer">Repository ↗</a>
+            </div>
           </div>
-          <h3>${escapeHtml(repo.name.replaceAll("-", " "))}</h3>
-          <p class="project-description">${escapeHtml(description)}</p>
+          <h3>${escapeHtml(project.name)}</h3>
+          <p class="project-description">${escapeHtml(project.description)}</p>
+          ${tags ? `<div class="chip-list">${tags}</div>` : ""}
           <div class="project-meta">
-            <span>${escapeHtml(language)} | Updated ${escapeHtml(updated)}</span>
-            <span class="impact-pill">GitHub</span>
+            <span>${escapeHtml(project.language || "Mixed")} · Updated ${escapeHtml(updated)}</span>
+            <span class="impact-pill">Portfolio fit</span>
           </div>
         </article>
       `;
     })
     .join("");
-
-  el.repoStatus.textContent = `Showing ${filtered.length} repositories from GitHub profile: ${GITHUB_USER}.`;
 }
 
-function renderCertifications(certifications) {
-  el.certificationList.innerHTML = certifications
+function renderCertifications(certifications, awards = []) {
+  el.certificationList.innerHTML = [...certifications, ...awards]
     .map((cert) => `<li><strong>${escapeHtml(cert.title)}</strong> - ${escapeHtml(cert.issuer)} (${escapeHtml(cert.date)})</li>`)
     .join("");
 }
@@ -484,7 +389,7 @@ function yearsSince(startDate) {
   const start = new Date(startDate);
   const now = new Date();
   const months = (now.getFullYear() - start.getFullYear()) * 12 + (now.getMonth() - start.getMonth());
-  return Math.max(1, Math.ceil(months / 12));
+  return Math.max(0, Math.floor(months / 12));
 }
 
 function formatDate(rawDate) {

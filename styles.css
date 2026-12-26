@@ -43,6 +43,11 @@ body.theme-dark .contact-card {
   box-sizing: border-box;
 }
 
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
 html {
   scroll-behavior: smooth;
 }
@@ -570,6 +575,36 @@ h3 {
   margin: 1.4rem 0 0.75rem;
 }
 
+.projects-intro {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 0.2rem 0 1.1rem;
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface-soft);
+}
+
+.projects-intro p {
+  margin: 0;
+  line-height: 1.55;
+}
+
+.project-subheading-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.8rem;
+  flex-wrap: wrap;
+}
+
+.selection-note {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
 .filter-row {
   display: flex;
   flex-wrap: wrap;
@@ -602,10 +637,17 @@ h3 {
 
 .project-head {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   gap: 0.8rem;
   margin-bottom: 0.8rem;
+}
+
+.project-links {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.8rem;
+  flex-wrap: wrap;
 }
 
 .project-type {
@@ -641,6 +683,7 @@ h3 {
   justify-content: space-between;
   align-items: center;
   gap: 0.7rem;
+  flex-wrap: wrap;
   margin-top: 0.9rem;
   font-size: 0.88rem;
   color: var(--muted);
@@ -661,6 +704,24 @@ h3 {
   font-weight: 700;
   color: var(--primary);
   text-decoration: none;
+  white-space: nowrap;
+}
+
+.project-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.project-empty {
+  grid-column: 1 / -1;
+  padding: 1.2rem;
+  border: 1px dashed var(--line);
+  background: var(--surface-soft);
+}
+
+.project-empty p {
+  margin: 0.55rem 0 0;
+  color: var(--muted);
 }
 
 .status-line {
@@ -765,5 +826,34 @@ h3 {
     flex-direction: column;
     align-items: flex-start;
     gap: 0.3rem;
+  }
+
+  .projects-intro {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .projects-intro .btn {
+    width: 100%;
+  }
+
+  .project-links {
+    gap: 0.45rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .reveal {
+    opacity: 1;
+    transform: none;
   }
 }

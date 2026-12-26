@@ -1,11 +1,11 @@
 {
   "name": "Abhishek Bhaskar Kadam",
-  "headline": "Java Full Stack Developer | Spring Boot | Microservices | Angular",
-  "tagline": "Java full stack engineer focused on scalable BFS applications, microservices transformation, backend reliability, and user-centric product delivery.",
+  "headline": "Software Engineer | Java | Spring Boot | Microservices",
+  "tagline": "Building secure, resilient BFS platforms across Corporate Actions, event-driven services, and Angular experiences.",
   "location": "Pune, Maharashtra, India",
   "phone": "+91 8788276933",
   "email": "abhishekkadam1061@gmail.com",
-  "resumeFile": "assets/ABHISHEK_BHASKAR_KADAM_RESUME.docx",
+  "resumeFile": "assets/ABHISHEK_KADAM_RESUME_V3.docx",
   "portfolio": "https://abhishek1061.github.io/PeronalPortfolio/",
   "social": {
     "github": "https://github.com/Abhishek1061",
@@ -13,107 +13,103 @@
     "leetcode": "https://leetcode.com/abhishekkadam1061/",
     "hackerrank": "https://www.hackerrank.com/profile/abhishekkadam101"
   },
-  "summary": "Java Full Stack Developer with 2+ years of experience designing and supporting enterprise-grade applications across backend services, microservices migration, API development, and Angular-based UI work. Experienced in building resilient Spring Boot systems, working with Kafka-based integrations, improving code quality, performing production debugging, and supporting deployment pipelines in Agile environments.",
-  "highlights": [
-    "Designed and maintained REST APIs and backend services using Java and Spring Boot for scalable enterprise systems.",
-    "Worked on monolith-to-microservices migration and event-driven communication with Apache Kafka.",
-    "Refactored legacy Java modules, removed 2400+ lines of obsolete code, and improved maintainability and release stability.",
-    "Migrated legacy JavaScript flows to Angular and improved frontend responsiveness by 25%.",
-    "Worked across the full SDLC with Jenkins, Docker, Kubernetes, OpenShift, JUnit, SonarQube, and production observability tools."
-  ],
+  "summary": "Software Engineer with 2+ years of experience building and supporting banking and financial services platforms. I work across Java and Spring Boot services, Corporate Actions processing, event-driven integrations, security remediation, and Angular interfaces. Recent work includes Spring Boot 3 to 4 and JDK 17 to 21 migrations, ownership of 21 application components, and production-focused improvements backed by testing and observability.",
   "experience": [
     {
       "title": "Software Engineer",
       "company": "LTM",
-      "domain": "BFS Domain",
-      "startDate": "2024-06-12",
+      "domain": "Banking and Financial Services | Corporate Actions",
+      "startDate": "2024-06-01",
       "endDate": "Present",
       "bullets": [
-        "Built and maintained REST APIs using Java, Spring Boot, and Spring MVC to support scalable BFS services.",
-        "Contributed to monolith-to-microservices migration and validated event flows, regression coverage, and production readiness.",
-        "Developed Apache Kafka producers for asynchronous communication with downstream systems and improved service decoupling.",
-        "Migrated legacy UI modules from JavaScript to Angular and improved application responsiveness by 25%.",
-        "Refactored 25+ Java classes and removed 2400+ lines of deprecated code without affecting production stability.",
-        "Resolved production issues by analyzing logs and metrics using ELK Stack, AppDynamics, Autosys, and MySQL across DEV, UAT, and PROD.",
-        "Improved code quality through SonarQube remediation, JUnit coverage, and integration tests.",
-        "Managed CI/CD and deployments via Jenkins, Docker, UrbanCode, Lightspeed, OpenShift, and Kubernetes.",
-        "Applied OOP design patterns and SOLID principles to keep service-layer architecture clean and maintainable."
+        "Build and enhance Corporate Actions processing systems for institutional banking clients, covering mandatory and voluntary events such as dividends, bonus issues, rights issues, stock splits, and mergers and acquisitions.",
+        "Migrated components from Spring Boot 3 to Spring Boot 4 and from JDK 17 to JDK 21, using Claude AI agents to analyze and plan migration work.",
+        "Own versioning, upgrades, and ongoing maintenance for 21 application components.",
+        "Remediate Checkmarx and CVM security findings with Snyk to reduce component risk and improve security posture.",
+        "Develop Apache Kafka producers for asynchronous downstream integrations and contribute to monolith-to-microservices migration, event validation, and regression testing.",
+        "Migrated Corporate Actions screens from JavaScript to Angular, improving UI performance by 25% with no production regressions.",
+        "Refactored 25+ Java classes and removed 2,400+ lines of deprecated code without production impact; resolved SonarQube issues and added JUnit unit and integration tests.",
+        "Perform production debugging and root cause analysis across DEV, UAT, and PROD with ELK Stack, AppDynamics, Autosys, and MySQL; support deployments through Jenkins, Docker, OpenShift, and Kubernetes."
       ]
     }
   ],
   "achievements": [
-    "Migrated monolith components toward microservices architecture to improve scalability and release speed.",
-    "Implemented Kafka producers that reduced integration latency and improved system responsiveness.",
-    "Led a major refactoring effort by cleaning 25+ classes and removing 2400+ obsolete lines.",
-    "Improved frontend responsiveness by 25% by replacing legacy JavaScript screens with Angular components.",
-    "Strengthened production stability through root-cause debugging and observability-driven service support."
+    "Migrated application components from Spring Boot 3 to 4 and JDK 17 to 21.",
+    "Maintain and upgrade 21 application components for institutional banking clients.",
+    "Improved Corporate Actions UI performance by 25% through a JavaScript-to-Angular migration with no production regressions.",
+    "Refactored 25+ Java classes and removed 2,400+ deprecated lines without production impact.",
+    "Remediated Checkmarx and CVM findings with Snyk and strengthened code quality with SonarQube and JUnit.",
+    "Built Kafka producers for asynchronous downstream integration and contributed to microservices migration and validation."
   ],
   "skills": {
-    "Programming": [
-      "Java",
-      "Python",
-      "SQL",
+    "Languages": [
+      "Java 11 / 17 / 21",
       "JavaScript",
       "TypeScript",
-      "XML"
+      "SQL"
     ],
-    "Backend": [
-      "Spring Boot",
+    "Backend and Architecture": [
+      "Spring Boot 3 / 4",
       "Spring MVC",
       "Spring Security",
-      "Spring Cloud",
+      "Spring Data JPA",
+      "Hibernate",
       "REST APIs",
       "Microservices",
       "Apache Kafka",
-      "Hibernate",
-      "JPA",
-      "JWT",
-      "SOAP"
+      "Event-Driven Architecture",
+      "JWT"
     ],
-    "Frontend": [
+    "Frontend and Data": [
       "Angular",
       "HTML5",
       "CSS3",
-      "Bootstrap"
+      "Bootstrap",
+      "MySQL"
     ],
-    "Databases": [
-      "MySQL",
-      "SQLite"
-    ],
-    "DevOps and Cloud": [
+    "DevOps and Monitoring": [
       "Docker",
       "Kubernetes",
-      "Jenkins",
       "OpenShift",
-      "CI/CD",
-      "JFrog Artifactory",
-      "UrbanCode"
-    ],
-    "Monitoring and Quality": [
+      "Jenkins",
+      "UrbanCode",
+      "Harness",
       "ELK Stack",
       "AppDynamics",
-      "Postman",
-      "JUnit",
-      "SonarQube",
-      "Integration Testing",
-      "Unit Testing"
+      "Autosys"
     ],
-    "Workflow": [
+    "Security and Quality": [
+      "Snyk",
+      "Checkmarx",
+      "CVM Remediation",
+      "SonarQube",
+      "JUnit",
+      "Postman"
+    ],
+    "Tools and Workflow": [
       "Git",
       "GitHub",
       "Bitbucket",
+      "Maven",
       "Bash",
-      "Agile",
-      "Scrum",
+      "GitHub Copilot",
+      "Claude",
       "JIRA",
-      "Confluence"
+      "Confluence",
+      "Agile / Scrum"
+    ],
+    "Domain": [
+      "Banking and Financial Services",
+      "Corporate Actions",
+      "Equity Markets",
+      "Mutual Fund Reconciliation"
     ]
   },
   "projects": [
     {
       "name": "Event Management and Resource Allocation Platform",
       "period": "August 2024",
-      "description": "Built a full-stack event scheduling platform with layered MVC architecture, secure JWT authentication, and optimized MySQL persistence.",
+      "description": "Built a full-stack event scheduling platform with layered MVC architecture, secure JWT authentication, and MySQL persistence.",
       "tech": [
         "Java",
         "Spring Boot",
@@ -127,9 +123,9 @@
       "repo": "https://github.com/Abhishek1061/Event_Management_And_Resource_Allocation_Application"
     },
     {
-      "name": "Bank Safe Application",
+      "name": "Digital Banking Application",
       "period": "July 2024",
-      "description": "Created a secure banking workflow for account and transaction operations with role-based access control and tested REST endpoints.",
+      "description": "Created a banking workflow for account and transaction operations with role-based access control and tested REST endpoints.",
       "tech": [
         "Java",
         "Spring Boot",
@@ -144,11 +140,11 @@
     {
       "name": "Real-Time Customer Behavior Analytics Platform",
       "period": "2026",
-      "description": "Repository focused on real-time behavior analytics concepts for streaming and customer engagement insights.",
+      "description": "A project exploring streaming data pipelines and real-time customer behavior insights.",
       "tech": [
         "Analytics",
         "Streaming",
-        "Data Pipeline",
+        "Data Pipelines",
         "Real-Time Processing"
       ],
       "repo": "https://github.com/Abhishek1061/real-time-customer-behavior-analytics"
@@ -161,27 +157,39 @@
       "date": "October 2024"
     },
     {
-      "title": "Junior Java Full Stack Development Training",
-      "issuer": "Generation India",
+      "title": "Junior Software Developer Certification (NCVET Recognised)",
+      "issuer": "Generation India | Score: 91.5%",
       "date": "April 2024"
+    }
+  ],
+  "awards": [
+    {
+      "title": "iWin Star Award — Shooting Star",
+      "issuer": "LTM",
+      "date": "Q2 FY27"
     },
     {
-      "title": "GitHub Profile: Pull Shark",
-      "issuer": "GitHub",
-      "date": "Ongoing"
+      "title": "iWin Spot Award — Super Crew",
+      "issuer": "LTM",
+      "date": "September 2026"
+    },
+    {
+      "title": "iWin Spot Award — Hi-Five",
+      "issuer": "LTM",
+      "date": "March 2026"
     }
   ],
   "education": [
     {
       "school": "Sinhgad College of Engineering, Pune",
-      "degree": "Bachelor of Engineering, Mechanical",
+      "degree": "Bachelor of Engineering, Mechanical Engineering",
       "score": "CGPA: 9.27",
       "period": "January 2021 - July 2023"
     },
     {
       "school": "Sanjivani K.B.P Polytechnic, Kopargaon",
       "degree": "Diploma in Mechanical Engineering",
-      "score": "Percentage: 92.41",
+      "score": "Percentage: 92.41%",
       "period": "July 2018 - November 2020"
     }
   ]
