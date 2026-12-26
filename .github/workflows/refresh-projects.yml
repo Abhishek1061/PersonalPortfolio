@@ -1,0 +1,92 @@
+name: Refresh AI-curated projects and deploy portfolio
+
+on:
+  workflow_dispatch:
+    inputs:
+      force_reanalyze:
+        description: Re-analyze every eligible repository with AI, even when its README is unchanged
+        required: false
+        default: false
+        type: boolean
+  schedule:
+    - cron: "30 4 * * *"
+  push:
+    branches:
+      - main
+    paths:
+      - "index.html"
+      - "script.js"
+      - "styles.css"
+      - "data/**"
+      - "assets/**"
+      - "scripts/**"
+      - ".github/workflows/refresh-projects.yml"
+
+concurrency:
+  group: portfolio-pages-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  update-and-build:
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: write
+      pages: write
+    steps:
+      - name: Check out the portfolio
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Scan repositories and curate project cards
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          OPENAI_MODEL: gpt-4o-mini
+          FORCE_REANALYZE: ${{ inputs.force_reanalyze }}
+        run: python scripts/update_projects.py
+
+      - name: Save refreshed project data
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/projects.generated.json data/project-analysis-cache.json
+          if git diff --cached --quiet; then
+            echo "No generated project data changes to save."
+          else
+            git commit -m "chore: refresh AI-curated portfolio projects"
+            git push
+          fi
+
+      - name: Prepare GitHub Pages files
+        shell: bash
+        run: |
+          mkdir -p _site/data
+          cp index.html script.js styles.css .nojekyll _site/
+          cp data/profile.json data/projects.generated.json _site/data/
+          cp -R assets _site/assets
+
+      - name: Upload portfolio site
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+
+  deploy:
+    needs: update-and-build
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publish portfolio to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
