@@ -68,7 +68,7 @@ jobs:
         run: |
           mkdir -p _site/data
           cp index.html script.js styles.css .nojekyll _site/
-          cp data/profile.json data/projects.generated.json _site/data/
+          cp data/profile.json data/projects.generated.json data/analytics-config.json _site/data/
           cp -R assets _site/assets
 
       - name: Upload portfolio site

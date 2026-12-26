@@ -2,14 +2,12 @@
 
 A responsive portfolio for my Java and Spring engineering work. The site is a static GitHub Pages project; a GitHub Actions workflow scans public repositories, uses the OpenAI API to write and rank project cards, saves the generated selection, and deploys the updated site.
 
-## Turn on the project scan
+## GitHub project updates
 
 1. Add an OpenAI API key in the portfolio repository under **Settings → Secrets and variables → Actions → New repository secret**. Name it `OPENAI_API_KEY`. The key is read only by GitHub Actions and is never placed in the website. If it is not configured yet, the workflow still deploys the site and reports that AI analysis was skipped.
 2. In **Settings → Pages → Build and deployment**, set **Source** to **GitHub Actions**.
 3. Push these changes to the repository's default branch. The workflow runs on relevant pushes and once each day at **04:30 UTC (10:00 AM India time)**.
 4. To run a scan on demand, open **Actions → Refresh AI-curated projects and deploy portfolio → Run workflow**. Keep **Force re-analyze every repository** off for a normal scan. Turn it on when you want AI to reconsider every eligible README, even if it has not changed.
-
-The **Run project scan** button on the website opens that workflow page. GitHub requires you to be signed in with repository write access and press **Run workflow** there; a public static page cannot safely hold the credentials needed to start an authenticated workflow.
 
 ## What gets sent to the AI
 
@@ -25,11 +23,14 @@ The AI uses the OpenAI Responses API with a strict output schema. Model use is b
 .
 ├── .github/workflows/refresh-projects.yml
 ├── assets/
-│   └── ABHISHEK_KADAM_RESUME_V3.docx
+│   ├── ABHISHEK_KADAM_RESUME_V3.docx
+│   └── projects/
 ├── data/
 │   ├── profile.json
 │   ├── projects.generated.json
-│   └── project-analysis-cache.json
+│   ├── project-analysis-cache.json
+│   └── analytics-config.json
+├── google-apps-script/Code.gs
 ├── scripts/update_projects.py
 ├── index.html
 ├── script.js
@@ -37,6 +38,12 @@ The AI uses the OpenAI Responses API with a strict output schema. Model use is b
 ```
 
 `data/profile.json` contains manually highlighted projects and profile details. `data/projects.generated.json` contains the selected GitHub projects displayed below them. `data/project-analysis-cache.json` stores hashes and analyses so unchanged repositories do not incur another AI request.
+
+## Optional anonymous visit counts in Google Sheets
+
+The site can send anonymous page-view records to a Google Sheet through a small Apps Script web app. It records a timestamp, temporary session identifier, page path, referrer domain, and device class; it does not collect names, email addresses, or IP addresses. Setup steps are in [docs/visitor-analytics.md](docs/visitor-analytics.md). The endpoint remains disabled until its URL is set in `data/analytics-config.json`.
+
+To exclude your own visits in one browser, open the portfolio once with `?excludeVisits=1` at the end of the URL. To count that browser again, use `?includeVisits=1`. The choice is stored locally in that browser and the parameter is removed from the address bar.
 
 ## Run locally
 
