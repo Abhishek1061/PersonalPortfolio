@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" role="img" aria-labelledby="title desc">
+  <title id="title">Customer behavior analytics illustration</title>
+  <desc id="desc">Activity events flow through a streaming service into an analytics dashboard.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#0b1226"/>
+      <stop offset="1" stop-color="#20235b"/>
+    </linearGradient>
+    <linearGradient id="stream" x1="0" y1="0" x2="1" y2="0">
+      <stop stop-color="#60d9ee"/>
+      <stop offset="1" stop-color="#a781ff"/>
+    </linearGradient>
+    <filter id="glow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="12" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <rect width="1200" height="675" rx="34" fill="url(#bg)"/>
+  <circle cx="1025" cy="85" r="205" fill="#947dff" opacity=".12"/>
+  <circle cx="135" cy="594" r="238" fill="#24c6cf" opacity=".1"/>
+  <g fill="#d9e6ff" opacity=".55">
+    <circle cx="91" cy="117" r="2"/><circle cx="182" cy="74" r="3"/><circle cx="1094" cy="231" r="2"/>
+    <circle cx="1005" cy="555" r="3"/><circle cx="256" cy="564" r="2"/><circle cx="1107" cy="485" r="2"/>
+  </g>
+  <rect x="78" y="105" width="1044" height="465" rx="26" fill="#101a38" stroke="#50628c" stroke-opacity=".5" stroke-width="2"/>
+  <rect x="78" y="105" width="1044" height="64" rx="26" fill="#172447"/>
+  <path d="M78 143a26 26 0 0 0 26 26h992a26 26 0 0 0 26-26v26H78z" fill="#172447"/>
+  <circle cx="115" cy="137" r="7" fill="#ff7187"/><circle cx="140" cy="137" r="7" fill="#ffc45f"/><circle cx="165" cy="137" r="7" fill="#59dba8"/>
+  <rect x="218" y="130" width="163" height="13" rx="7" fill="#d7e6ff" opacity=".82"/>
+  <rect x="116" y="198" width="227" height="301" rx="18" fill="#192749"/>
+  <rect x="141" y="223" width="96" height="10" rx="5" fill="#a8bce1"/>
+  <g>
+    <rect x="141" y="257" width="177" height="50" rx="12" fill="#24345c"/>
+    <circle cx="165" cy="282" r="10" fill="#61d7eb"/>
+    <rect x="187" y="273" width="87" height="8" rx="4" fill="#e1ebff"/>
+    <rect x="187" y="289" width="57" height="6" rx="3" fill="#7e93bb"/>
+    <rect x="141" y="322" width="177" height="50" rx="12" fill="#24345c"/>
+    <circle cx="165" cy="347" r="10" fill="#a882ff"/>
+    <rect x="187" y="338" width="87" height="8" rx="4" fill="#e1ebff"/>
+    <rect x="187" y="354" width="57" height="6" rx="3" fill="#7e93bb"/>
+    <rect x="141" y="387" width="177" height="50" rx="12" fill="#24345c"/>
+    <circle cx="165" cy="412" r="10" fill="#61e3a7"/>
+    <rect x="187" y="403" width="87" height="8" rx="4" fill="#e1ebff"/>
+    <rect x="187" y="419" width="57" height="6" rx="3" fill="#7e93bb"/>
+  </g>
+  <rect x="371" y="198" width="716" height="301" rx="18" fill="#151f42" stroke="#35456f" stroke-width="2"/>
+  <rect x="401" y="225" width="188" height="13" rx="7" fill="#dce8ff"/>
+  <rect x="401" y="250" width="115" height="7" rx="4" fill="#8194b9"/>
+  <rect x="903" y="219" width="150" height="34" rx="17" fill="#23325b"/>
+  <circle cx="926" cy="236" r="6" fill="#5bd9ec"/>
+  <rect x="944" y="232" width="85" height="7" rx="4" fill="#9eb0d3"/>
+  <path d="M408 429h640M408 377h640M408 325h640M408 273h640" stroke="#7184ad" stroke-opacity=".18" stroke-width="2"/>
+  <path d="M418 411c59-31 76-55 125-46s60 38 111 13 64-72 118-53 81 23 120-12 70 24 135-17" fill="none" stroke="url(#stream)" stroke-width="6" stroke-linecap="round" filter="url(#glow)"/>
+  <path d="M418 411c59-31 76-55 125-46s60 38 111 13 64-72 118-53 81 23 120-12 70 24 135-17v120H418z" fill="#6c8cf4" opacity=".1"/>
+  <g fill="#90e8f2" stroke="#121b38" stroke-width="5">
+    <circle cx="543" cy="365" r="8"/><circle cx="654" cy="378" r="8"/><circle cx="772" cy="325" r="8"/><circle cx="892" cy="313" r="8"/>
+  </g>
+  <g transform="translate(402 526)">
+    <rect width="188" height="28" rx="14" fill="#1e3560"/><circle cx="17" cy="14" r="5" fill="#5bd9ec"/><rect x="32" y="10" width="103" height="7" rx="4" fill="#a8bae1"/>
+    <rect x="204" width="188" height="28" rx="14" fill="#1e3560"/><circle cx="221" cy="14" r="5" fill="#a882ff"/><rect x="236" y="10" width="103" height="7" rx="4" fill="#a8bae1"/>
+    <rect x="408" width="188" height="28" rx="14" fill="#1e3560"/><circle cx="425" cy="14" r="5" fill="#61e3a7"/><rect x="440" y="10" width="103" height="7" rx="4" fill="#a8bae1"/>
+  </g>
+</svg>

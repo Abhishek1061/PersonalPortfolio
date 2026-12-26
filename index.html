@@ -125,29 +125,13 @@
           <h2>Selected Work</h2>
         </div>
 
-        <div class="projects-intro">
-          <p>A focused collection of full-stack work and repositories that best match my experience.</p>
-          <a
-            class="btn btn-primary"
-            id="refresh-projects-link"
-            href="https://github.com/Abhishek1061/PeronalPortfolio/actions/workflows/refresh-projects.yml"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="Open the GitHub Actions workflow to run a project scan"
-          >
-            Run project scan <span aria-hidden="true">↗</span>
-          </a>
-        </div>
-
-        <h3 class="subheading">Highlighted Projects</h3>
+        <p class="projects-summary">Selected work across full-stack applications, event-driven services, and distributed systems.</p>
         <div class="project-grid" id="featured-projects"></div>
 
-        <div class="project-subheading-row">
-          <h3 class="subheading">Selected GitHub repositories</h3>
-          <span class="selection-note">A few documented projects with a strong fit</span>
+        <div class="more-projects-section" id="more-projects-section" hidden>
+          <h3 class="subheading">More Projects</h3>
+          <div class="project-grid" id="live-projects"></div>
         </div>
-        <div class="project-grid" id="live-projects"></div>
-        <p class="status-line" id="repo-status" aria-live="polite"></p>
       </section>
 
       <section class="section reveal" id="certifications">
@@ -189,6 +173,9 @@
       <p>
         <span id="footer-name">Abhishek Bhaskar Kadam</span> |
         <span id="footer-year"></span>
+      </p>
+      <p class="privacy-note" id="analytics-notice" hidden>
+        Anonymous page visits may be counted to understand site traffic. This site does not ask for visitor names or email addresses.
       </p>
     </footer>
 

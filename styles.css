@@ -575,34 +575,12 @@ h3 {
   margin: 1.4rem 0 0.75rem;
 }
 
-.projects-intro {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  margin: 0.2rem 0 1.1rem;
-  padding: 1rem 1.1rem;
-  border: 1px solid var(--line);
-  border-radius: 18px;
-  background: var(--surface-soft);
-}
-
-.projects-intro p {
+.projects-summary {
   margin: 0;
-  line-height: 1.55;
-}
-
-.project-subheading-row {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0.8rem;
-  flex-wrap: wrap;
-}
-
-.selection-note {
   color: var(--muted);
-  font-size: 0.9rem;
+  line-height: 1.55;
+  max-width: 58rem;
+  margin-bottom: 1.1rem;
 }
 
 .filter-row {
@@ -613,12 +591,36 @@ h3 {
 
 .project-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.9rem;
 }
 
 .project-card {
   padding: 1rem;
+}
+
+.project-image {
+  display: block;
+  width: calc(100% + 2rem);
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  margin: -1rem -1rem 1rem;
+  border-radius: 21px 21px 0 0;
+  background: var(--surface-soft);
+  border-bottom: 1px solid var(--line);
+  transition: transform 0.25s ease;
+}
+
+.premium-card:hover .project-image {
+  transform: scale(1.025);
+}
+
+.more-projects-section {
+  margin-top: 1.5rem;
+}
+
+.more-projects-section[hidden] {
+  display: none;
 }
 
 .premium-card {
@@ -758,6 +760,13 @@ h3 {
   color: var(--muted);
 }
 
+.privacy-note {
+  max-width: 48rem;
+  margin: 0.55rem auto 0;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
 .reveal {
   opacity: 0;
   transform: translate3d(0, 24px, 0) scale(0.985);
@@ -798,8 +807,7 @@ h3 {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .skills-grid,
-  .project-grid {
+  .skills-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
@@ -826,15 +834,6 @@ h3 {
     flex-direction: column;
     align-items: flex-start;
     gap: 0.3rem;
-  }
-
-  .projects-intro {
-    align-items: flex-start;
-    flex-direction: column;
-  }
-
-  .projects-intro .btn {
-    width: 100%;
   }
 
   .project-links {

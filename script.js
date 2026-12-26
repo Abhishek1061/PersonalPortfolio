@@ -1,5 +1,8 @@
 const PROFILE_URL = "./data/profile.json";
 const GENERATED_PROJECTS_URL = "./data/projects.generated.json";
+const ANALYTICS_CONFIG_URL = "./data/analytics-config.json";
+const ANALYTICS_EXCLUSION_KEY = "portfolio-exclude-own-visits";
+const ANALYTICS_SESSION_KEY = "portfolio-anonymous-session";
 
 const state = {
   profile: null
@@ -31,7 +34,8 @@ const el = {
   skillsGrid: document.querySelector("#skills-grid"),
   featuredProjects: document.querySelector("#featured-projects"),
   liveProjects: document.querySelector("#live-projects"),
-  repoStatus: document.querySelector("#repo-status"),
+  moreProjectsSection: document.querySelector("#more-projects-section"),
+  analyticsNotice: document.querySelector("#analytics-notice"),
   certificationList: document.querySelector("#certification-list"),
   educationList: document.querySelector("#education-list")
 };
@@ -101,31 +105,128 @@ async function init() {
     renderEducation(profile.education);
   } catch (error) {
     console.error("Profile data error:", error);
-    el.repoStatus.textContent =
-      "Could not load local profile data. Please check data/profile.json.";
     return;
   }
 
   await loadSelectedProjects();
+  await initializeAnonymousAnalytics();
 }
 
 async function loadSelectedProjects() {
   try {
     const projectData = await fetchJson(GENERATED_PROJECTS_URL);
     renderSelectedGithubProjects(projectData.projects ?? []);
-
-    if (projectData.lastScannedAt) {
-      const scannedDate = formatDate(projectData.lastScannedAt);
-      const selectedCount = projectData.selectedRepositoryCount ?? projectData.projects?.length ?? 0;
-      el.repoStatus.textContent = `Last project scan: ${scannedDate}. ${selectedCount} GitHub project${selectedCount === 1 ? "" : "s"} selected.`;
-    } else {
-      el.repoStatus.textContent = "The first AI project scan will appear here after the GitHub Actions workflow runs.";
-    }
   } catch (error) {
     console.error("Generated projects error:", error);
-    el.repoStatus.textContent =
-      "Selected GitHub projects are temporarily unavailable. Highlighted projects are still shown above.";
+    el.moreProjectsSection.hidden = true;
   }
+}
+
+async function initializeAnonymousAnalytics() {
+  rememberOwnerExclusionChoice();
+
+  try {
+    const config = await fetchJson(ANALYTICS_CONFIG_URL);
+    const endpoint = String(config.endpoint ?? "").trim();
+    if (!endpoint.startsWith("https://script.google.com/macros/s/")) return;
+
+    el.analyticsNotice.hidden = false;
+    if (isOwnerExcludedFromAnalytics()) return;
+    submitAnonymousVisit(endpoint);
+  } catch (error) {
+    console.info("Anonymous analytics is not configured yet.");
+  }
+}
+
+function rememberOwnerExclusionChoice() {
+  const url = new URL(window.location.href);
+  const excludeVisits = url.searchParams.get("excludeVisits") === "1";
+  const includeVisits = url.searchParams.get("includeVisits") === "1";
+  if (!excludeVisits && !includeVisits) return;
+
+  try {
+    if (excludeVisits) {
+      localStorage.setItem(ANALYTICS_EXCLUSION_KEY, "true");
+    } else {
+      localStorage.removeItem(ANALYTICS_EXCLUSION_KEY);
+    }
+  } catch (error) {
+    console.info("Could not save the local analytics preference.");
+  }
+
+  url.searchParams.delete("excludeVisits");
+  url.searchParams.delete("includeVisits");
+  window.history.replaceState({}, "", `${url.pathname}${url.search}${url.hash}`);
+}
+
+function isOwnerExcludedFromAnalytics() {
+  try {
+    return localStorage.getItem(ANALYTICS_EXCLUSION_KEY) === "true";
+  } catch (error) {
+    return false;
+  }
+}
+
+function getAnonymousSessionId() {
+  try {
+    let sessionId = sessionStorage.getItem(ANALYTICS_SESSION_KEY);
+    if (!sessionId) {
+      sessionId = typeof crypto.randomUUID === "function"
+        ? crypto.randomUUID()
+        : `${Date.now().toString(16)}-${Math.random().toString(16).slice(2)}`;
+      sessionStorage.setItem(ANALYTICS_SESSION_KEY, sessionId);
+    }
+    return sessionId;
+  } catch (error) {
+    return `${Date.now().toString(16)}-${Math.random().toString(16).slice(2)}`;
+  }
+}
+
+function submitAnonymousVisit(endpoint) {
+  let referrer = "direct";
+  if (document.referrer) {
+    try {
+      referrer = new URL(document.referrer).hostname;
+    } catch (error) {
+      referrer = "external";
+    }
+  }
+
+  const viewportWidth = window.innerWidth;
+  const device = viewportWidth <= 720 ? "mobile" : viewportWidth <= 1024 ? "tablet" : "desktop";
+  const frameName = "portfolio-analytics-frame";
+  let frame = document.querySelector(`iframe[name="${frameName}"]`);
+  if (!frame) {
+    frame = document.createElement("iframe");
+    frame.name = frameName;
+    frame.title = "Anonymous visit logger";
+    frame.hidden = true;
+    document.body.append(frame);
+  }
+
+  const form = document.createElement("form");
+  form.method = "POST";
+  form.action = endpoint;
+  form.target = frameName;
+  form.hidden = true;
+
+  const fields = {
+    visit_id: getAnonymousSessionId(),
+    page: window.location.pathname || "/",
+    referrer,
+    device
+  };
+  Object.entries(fields).forEach(([name, value]) => {
+    const input = document.createElement("input");
+    input.type = "hidden";
+    input.name = name;
+    input.value = value;
+    form.append(input);
+  });
+
+  document.body.append(form);
+  form.submit();
+  form.remove();
 }
 
 async function fetchJson(url) {
@@ -240,16 +341,19 @@ function renderFeaturedProjects(projects) {
   el.featuredProjects.innerHTML = projects
     .map((project) => {
       const tags = project.tech.map((item) => `<span class="chip">${escapeHtml(item)}</span>`).join("");
-      const projectType = project.name.includes("Analytics")
+      const projectType = project.category || (project.name.includes("Analytics")
         ? "Data & Streaming"
         : project.name.includes("Bank")
           ? "FinTech"
           : project.name.includes("Event")
             ? "Business Workflow"
-            : "Full-Stack";
+            : "Full-Stack");
+      const image = project.image || getProjectArtwork(project.name);
+      const imageAlt = project.imageAlt || `Illustration for ${project.name}`;
 
       return `
         <article class="project-card panel premium-card">
+          <img class="project-image" src="${escapeHtml(image)}" alt="${escapeHtml(imageAlt)}" loading="lazy" decoding="async" />
           <div class="project-head">
             <span class="project-type">${escapeHtml(projectType)}</span>
             <a class="project-link" href="${escapeHtml(project.repo)}" target="_blank" rel="noopener noreferrer">Open project ↗</a>
@@ -267,30 +371,40 @@ function renderFeaturedProjects(projects) {
     .join("");
 }
 
+function getProjectArtwork(projectName) {
+  const name = String(projectName ?? "").toLowerCase();
+  if (name.includes("event")) return "assets/projects/event-venue.jpg";
+  if (name.includes("bank")) return "assets/projects/digital-banking.svg";
+  if (name.includes("analytics") || name.includes("stream")) return "assets/projects/customer-analytics.svg";
+  if (name.includes("commerce") || name.includes("architecture") || name.includes("microservice")) {
+    return "assets/projects/commerce-architecture.svg";
+  }
+  return "assets/projects/project-cover.svg";
+}
+
 function renderSelectedGithubProjects(projects) {
   if (!Array.isArray(projects) || projects.length === 0) {
-    el.liveProjects.innerHTML = `
-      <article class="project-empty panel">
-        <h3>No additional repositories selected yet</h3>
-        <p>A focused selection will appear here after the first successful project scan.</p>
-      </article>
-    `;
+    el.moreProjectsSection.hidden = true;
     return;
   }
+
+  el.moreProjectsSection.hidden = false;
 
   el.liveProjects.innerHTML = projects
     .map((project) => {
       const technologies = Array.isArray(project.technologies) ? project.technologies : [];
       const tags = technologies.map((technology) => `<span class="chip">${escapeHtml(technology)}</span>`).join("");
-      const updated = project.updatedAt ? formatDate(project.updatedAt) : "Recently updated";
+      const image = project.image || getProjectArtwork(project.name);
+      const imageAlt = project.imageAlt || `Illustration for ${project.name}`;
       const demoLink = project.homepage
         ? `<a class="project-link" href="${escapeHtml(project.homepage)}" target="_blank" rel="noopener noreferrer">Live demo ↗</a>`
         : "";
 
       return `
         <article class="project-card panel premium-card">
+          <img class="project-image" src="${escapeHtml(image)}" alt="${escapeHtml(imageAlt)}" loading="lazy" decoding="async" />
           <div class="project-head">
-            <span class="project-type">AI-selected</span>
+            <span class="project-type">Project</span>
             <div class="project-links">
               ${demoLink}
               <a class="project-link" href="${escapeHtml(project.url)}" target="_blank" rel="noopener noreferrer">Repository ↗</a>
@@ -300,8 +414,8 @@ function renderSelectedGithubProjects(projects) {
           <p class="project-description">${escapeHtml(project.description)}</p>
           ${tags ? `<div class="chip-list">${tags}</div>` : ""}
           <div class="project-meta">
-            <span>${escapeHtml(project.language || "Mixed")} · Updated ${escapeHtml(updated)}</span>
-            <span class="impact-pill">Portfolio fit</span>
+            <span>${escapeHtml(project.language || "Mixed")}</span>
+            <span class="impact-pill">GitHub</span>
           </div>
         </article>
       `;

@@ -6,7 +6,7 @@
   "phone": "+91 8788276933",
   "email": "abhishekkadam1061@gmail.com",
   "resumeFile": "assets/ABHISHEK_KADAM_RESUME_V3.docx",
-  "portfolio": "https://abhishek1061.github.io/PeronalPortfolio/",
+  "portfolio": "https://abhishek1061.github.io/PersonalPortfolio/",
   "social": {
     "github": "https://github.com/Abhishek1061",
     "linkedin": "https://www.linkedin.com/in/abhishekkadam1061/",
@@ -109,7 +109,10 @@
     {
       "name": "Event Management and Resource Allocation Platform",
       "period": "August 2024",
-      "description": "Built a full-stack event scheduling platform with layered MVC architecture, secure JWT authentication, and MySQL persistence.",
+      "category": "Business Workflow",
+      "description": "Built an event planning platform for scheduling, resource allocation, client interaction, and role-based access, with a Spring Boot and MySQL backend and an Angular frontend.",
+      "image": "assets/projects/event-venue.jpg",
+      "imageAlt": "Concert venue image used by the event management project",
       "tech": [
         "Java",
         "Spring Boot",
@@ -125,7 +128,10 @@
     {
       "name": "Digital Banking Application",
       "period": "July 2024",
-      "description": "Created a banking workflow for account and transaction operations with role-based access control and tested REST endpoints.",
+      "category": "FinTech",
+      "description": "A Spring Boot and Angular banking application with customer, account, card, loan, and transaction modules, plus Spring Security, JWT, and MySQL integration.",
+      "image": "assets/projects/digital-banking.svg",
+      "imageAlt": "Illustrated banking account dashboard",
       "tech": [
         "Java",
         "Spring Boot",
@@ -140,14 +146,36 @@
     {
       "name": "Real-Time Customer Behavior Analytics Platform",
       "period": "2026",
-      "description": "A project exploring streaming data pipelines and real-time customer behavior insights.",
+      "category": "Data and Streaming",
+      "description": "A Java microservices project with JWT-based user access, a Kafka activity producer, and an analytics consumer that stores processed events.",
+      "image": "assets/projects/customer-analytics.svg",
+      "imageAlt": "Illustrated event stream flowing into an analytics dashboard",
       "tech": [
-        "Analytics",
-        "Streaming",
-        "Data Pipelines",
-        "Real-Time Processing"
+        "Java 17",
+        "Spring Boot",
+        "Apache Kafka",
+        "Spring Security",
+        "JWT",
+        "MySQL"
       ],
       "repo": "https://github.com/Abhishek1061/real-time-customer-behavior-analytics"
+    },
+    {
+      "name": "End-to-End Commerce Architecture Demo",
+      "period": "2026",
+      "category": "Microservices Architecture",
+      "description": "Built a runnable commerce flow with an Angular frontend, API Gateway, and three Spring Boot services for authentication, product catalog, and order orchestration, backed by Docker Compose and H2.",
+      "image": "assets/projects/commerce-architecture.svg",
+      "imageAlt": "Illustrated commerce request moving through an API gateway and microservices",
+      "tech": [
+        "Angular",
+        "Java",
+        "Spring Boot",
+        "API Gateway",
+        "Docker Compose",
+        "H2"
+      ],
+      "repo": "https://github.com/Abhishek1061/End_to_End_FLow_Architecture"
     }
   ],
   "certifications": [
