@@ -12,7 +12,7 @@ This site has a small Apps Script logger. Create the sheet in your Google accoun
 6. Copy the web app URL. It should start with `https://script.google.com/macros/s/` and end in `/exec`.
 7. Put that URL in the `endpoint` field in [`data/analytics-config.json`](../data/analytics-config.json), then commit and push the change.
 
-The sheet uses India Standard Time (`Asia/Kolkata`). Timestamps appear as `DD/MM/YYYY hh:mm:ss AM/PM`, and the Summary tab's "Visits today (IST)" count follows the Indian calendar day. Repeated loads of the same page in the same session within 20 seconds are ignored.
+The sheet uses India Standard Time (`Asia/Kolkata`). Timestamps appear as `DD/MM/YYYY hh:mm:ss AM/PM`, and the Summary tab's "Visits today (IST)" count follows the Indian calendar day. On the first `setupVisitLogger` run after installing this version, existing timestamps from the earlier UTC logger are moved forward by 5 hours 30 minutes once. Repeated loads of the same page in the same session within 20 seconds are ignored.
 
 ## Update the deployed logger
 

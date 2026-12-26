@@ -14,6 +14,7 @@ function setupVisitLogger() {
   getOrCreateVisitsSheet_(spreadsheet);
   getOrCreateSummarySheet_(spreadsheet);
   configureIndiaTime_(spreadsheet);
+  migrateLegacyUtcTimestamps_(spreadsheet);
 }
 
 function doGet() {
@@ -137,6 +138,35 @@ function configureIndiaTime_(spreadsheet) {
   if (summarySheet && summarySheet.getRange("A4").getValue() !== "Visits today (IST)") {
     summarySheet.getRange("A4").setValue("Visits today (IST)");
   }
+}
+
+function migrateLegacyUtcTimestamps_(spreadsheet) {
+  const properties = PropertiesService.getScriptProperties();
+  const migrationKey = "UTC_TO_IST_MIGRATED_" + spreadsheet.getId();
+  if (properties.getProperty(migrationKey)) return;
+
+  const visitsSheet = spreadsheet.getSheetByName(VISITS_TAB);
+  if (!visitsSheet || visitsSheet.getLastRow() < 2) return;
+
+  const timestampRange = visitsSheet.getRange(2, 1, visitsSheet.getLastRow() - 1, 1);
+  const timestamps = timestampRange.getValues();
+  const offsetMilliseconds = (5 * 60 + 30) * 60 * 1000;
+  let convertedCount = 0;
+
+  const convertedTimestamps = timestamps.map(([timestamp]) => {
+    if (timestamp instanceof Date && !Number.isNaN(timestamp.getTime())) {
+      convertedCount += 1;
+      return [new Date(timestamp.getTime() + offsetMilliseconds)];
+    }
+    return [timestamp];
+  });
+
+  if (convertedCount === 0) return;
+
+  timestampRange.setValues(convertedTimestamps);
+  SpreadsheetApp.flush();
+  properties.setProperty(migrationKey, new Date().toISOString());
+  console.log("Converted " + convertedCount + " legacy UTC timestamps to IST.");
 }
 
 function textResponse_(message) {
