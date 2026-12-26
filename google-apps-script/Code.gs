@@ -2,7 +2,7 @@ const VISITS_TAB = "Visits";
 const SUMMARY_TAB = "Summary";
 const DUPLICATE_WINDOW_SECONDS = 20;
 const SHEET_TIME_ZONE = "Asia/Kolkata";
-const TIMESTAMP_FORMAT = "dd/MM/yyyy HH:mm:ss";
+const TIMESTAMP_FORMAT = "dd/MM/yyyy hh:mm:ss AM/PM";
 
 function setupVisitLogger() {
   const spreadsheet = SpreadsheetApp.getActiveSpreadsheet();
