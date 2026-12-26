@@ -1,6 +1,8 @@
 const VISITS_TAB = "Visits";
 const SUMMARY_TAB = "Summary";
 const DUPLICATE_WINDOW_SECONDS = 20;
+const SHEET_TIME_ZONE = "Asia/Kolkata";
+const TIMESTAMP_FORMAT = "dd/MM/yyyy HH:mm:ss";
 
 function setupVisitLogger() {
   const spreadsheet = SpreadsheetApp.getActiveSpreadsheet();
@@ -9,11 +11,9 @@ function setupVisitLogger() {
   }
 
   PropertiesService.getScriptProperties().setProperty("SPREADSHEET_ID", spreadsheet.getId());
-  if (spreadsheet.getSpreadsheetTimeZone() !== "Etc/UTC") {
-    spreadsheet.setSpreadsheetTimeZone("Etc/UTC");
-  }
   getOrCreateVisitsSheet_(spreadsheet);
   getOrCreateSummarySheet_(spreadsheet);
+  configureIndiaTime_(spreadsheet);
 }
 
 function doGet() {
@@ -42,11 +42,9 @@ function doPost(event) {
     const spreadsheetId = PropertiesService.getScriptProperties().getProperty("SPREADSHEET_ID");
     if (!spreadsheetId) throw new Error("Run setupVisitLogger from the Apps Script editor first.");
     const spreadsheet = SpreadsheetApp.openById(spreadsheetId);
-    if (spreadsheet.getSpreadsheetTimeZone() !== "Etc/UTC") {
-      spreadsheet.setSpreadsheetTimeZone("Etc/UTC");
-    }
     const visitsSheet = getOrCreateVisitsSheet_(spreadsheet);
     getOrCreateSummarySheet_(spreadsheet);
+    configureIndiaTime_(spreadsheet);
     visitsSheet.appendRow([new Date(), visit.visitId, visit.page, visit.referrer, visit.device]);
     cache.put(dedupeKey, "1", DUPLICATE_WINDOW_SECONDS);
     return textResponse_("recorded");
@@ -89,14 +87,14 @@ function getOrCreateVisitsSheet_(spreadsheet) {
 
   if (sheet.getLastRow() === 0) {
     sheet.getRange(1, 1, 1, 5).setValues([[
-      "Timestamp (UTC)",
+      "Timestamp (IST)",
       "Anonymous session",
       "Page path",
       "Referrer domain",
       "Device class"
     ]]);
     sheet.setFrozenRows(1);
-    sheet.getRange("A:A").setNumberFormat("yyyy-mm-dd hh:mm:ss");
+    sheet.getRange("A:A").setNumberFormat(TIMESTAMP_FORMAT);
     sheet.getRange("A1:E1").setFontWeight("bold");
   }
 
@@ -112,7 +110,7 @@ function getOrCreateSummarySheet_(spreadsheet) {
       ["Metric", "Value"],
       ["Page visits", "=COUNTA(Visits!A2:A)"],
       ["Anonymous sessions", "=IFERROR(COUNTA(UNIQUE(FILTER(Visits!B2:B,Visits!B2:B<>\"\"))),0)"],
-      ["Visits today (UTC)", "=COUNTIFS(Visits!A2:A,\">=\"&TODAY(),Visits!A2:A,\"<\"&TODAY()+1)"]
+      ["Visits today (IST)", "=COUNTIFS(Visits!A2:A,\">=\"&TODAY(),Visits!A2:A,\"<\"&TODAY()+1)"]
     ]);
     sheet.setFrozenRows(1);
     sheet.getRange("A1:B1").setFontWeight("bold");
@@ -120,6 +118,25 @@ function getOrCreateSummarySheet_(spreadsheet) {
   }
 
   return sheet;
+}
+
+function configureIndiaTime_(spreadsheet) {
+  if (spreadsheet.getSpreadsheetTimeZone() !== SHEET_TIME_ZONE) {
+    spreadsheet.setSpreadsheetTimeZone(SHEET_TIME_ZONE);
+  }
+
+  const visitsSheet = spreadsheet.getSheetByName(VISITS_TAB);
+  if (visitsSheet) {
+    if (visitsSheet.getRange("A1").getValue() !== "Timestamp (IST)") {
+      visitsSheet.getRange("A1").setValue("Timestamp (IST)");
+    }
+    visitsSheet.getRange("A:A").setNumberFormat(TIMESTAMP_FORMAT);
+  }
+
+  const summarySheet = spreadsheet.getSheetByName(SUMMARY_TAB);
+  if (summarySheet && summarySheet.getRange("A4").getValue() !== "Visits today (IST)") {
+    summarySheet.getRange("A4").setValue("Visits today (IST)");
+  }
 }
 
 function textResponse_(message) {
