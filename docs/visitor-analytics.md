@@ -12,7 +12,7 @@ The portfolio uses one Apps Script web app for two separate tabs in the same Goo
 6. Copy the web app URL. It should start with `https://script.google.com/macros/s/` and end in `/exec`.
 7. Put that URL in the `endpoint` field in [`data/analytics-config.json`](../data/analytics-config.json), then commit and push the change.
 
-The sheet uses India Standard Time (`Asia/Kolkata`). Timestamps appear as `DD/MM/YYYY hh:mm:ss AM/PM`, and the Summary tab's "Visits today (IST)" count follows the Indian calendar day. On the first `setupVisitLogger` run after installing this version, existing visit timestamps from the earlier UTC logger are moved forward by 5 hours 30 minutes once. Repeated loads of the same page in the same session within 20 seconds are ignored. Contact submissions are de-duplicated by request ID.
+The sheet uses India Standard Time (`Asia/Kolkata`), and the Summary tab's "Visits today (IST)" count follows the Indian calendar day. Timestamp cells are stored as date values; Google Sheets controls their display when a column has a typed date format. On the first `setupVisitLogger` run after installing this version, existing visit timestamps from the earlier UTC logger are moved forward by 5 hours 30 minutes once. Repeated loads of the same page in the same session within 20 seconds are ignored. Contact submissions are de-duplicated by request ID.
 
 ## Update the deployed logger
 
