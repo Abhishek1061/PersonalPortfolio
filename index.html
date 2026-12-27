@@ -5,175 +5,199 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       name="description"
-      content="Portfolio of Abhishek Bhaskar Kadam, Software Engineer building Java, Spring Boot, microservices, and Angular solutions for banking and financial services."
+      content="Portfolio of Abhishek Bhaskar Kadam, Software Engineer building Java, Spring Boot, microservices, and Angular applications."
     />
-    <title>Abhishek Bhaskar Kadam | Java Full Stack Developer</title>
+    <meta name="theme-color" content="#f4f3ed" />
+    <title>Abhishek Bhaskar Kadam | Software Engineer</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
-    <div class="ambient ambient-one" aria-hidden="true"></div>
-    <div class="ambient ambient-two" aria-hidden="true"></div>
-    <div class="ambient ambient-three" aria-hidden="true"></div>
+    <a class="skip-link" href="#main-content">Skip to content</a>
 
     <header class="site-header">
-      <a class="brand" href="#top">
-        <span class="brand-dot"></span>
-        <span id="brand-name">Abhishek</span>
-      </a>
-      <nav class="site-nav" aria-label="Main navigation">
-        <a href="#about">About</a>
-        <a href="#experience">Experience</a>
-        <a href="#skills">Skills</a>
-        <a href="#projects">Projects</a>
-        <a href="#certifications">Credentials</a>
-        <a href="#contact">Contact</a>
-      </nav>
-      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle dark mode">
-        <span class="theme-toggle-icon">🌙</span>
-        <span class="theme-toggle-text">Dark</span>
-      </button>
+      <div class="header-inner">
+        <a class="brand" href="#top" aria-label="Abhishek Kadam, home">
+          <span class="brand-mark" aria-hidden="true">AK</span>
+          <span class="brand-copy">
+            <span id="brand-name">Abhishek</span>
+            <span class="brand-role">Software Engineer</span>
+          </span>
+        </a>
+
+        <nav class="site-nav" aria-label="Main navigation">
+          <a href="#projects">Projects</a>
+          <a href="#experience">Experience</a>
+          <a href="#about">About</a>
+          <a href="#skills">Skills</a>
+          <a href="#certifications">Credentials</a>
+        </nav>
+
+        <div class="header-actions">
+          <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle dark mode">
+            <span class="theme-toggle-icon" aria-hidden="true">☾</span>
+            <span class="theme-toggle-text">Dark</span>
+          </button>
+          <a class="header-contact" href="#contact">Let’s talk <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
     </header>
 
-    <main id="top">
-      <section class="section hero reveal">
-        <div class="hero-copy panel">
-          <p class="eyebrow" id="headline">Software Engineer | Java | Spring Boot | Microservices</p>
+    <main id="main-content">
+      <section class="section hero reveal" id="top" aria-labelledby="name">
+        <div class="hero-copy">
+          <p class="eyebrow hero-eyebrow"><span class="status-dot" aria-hidden="true"></span><span id="headline">Software Engineer | Java | Spring Boot | Kafka | Angular</span></p>
           <h1 id="name">Abhishek Bhaskar Kadam</h1>
           <p class="hero-tagline" id="tagline">
-            Building secure, resilient banking platforms and full-stack products.
+            Building reliable backend services and full-stack applications with Java, Spring Boot, Kafka, and Angular.
           </p>
 
           <div class="hero-ctas">
-            <a class="btn btn-primary" id="resume-link" href="#">Download Resume</a>
-            <a class="btn btn-ghost" href="#contact">Hire Me</a>
+            <a class="btn btn-primary" href="#projects">Explore my work <span aria-hidden="true">↘</span></a>
+            <a class="btn btn-secondary" id="resume-link" href="#">Download resume <span aria-hidden="true">↓</span></a>
           </div>
 
-          <div class="social-row">
-            <a id="github-link" href="#" target="_blank" rel="noreferrer">GitHub</a>
-            <a id="linkedin-link" href="#" target="_blank" rel="noreferrer">LinkedIn</a>
-            <a id="leetcode-link" href="#" target="_blank" rel="noreferrer">LeetCode</a>
-            <a id="hackerrank-link" href="#" target="_blank" rel="noreferrer">HackerRank</a>
+          <div class="social-row" aria-label="Professional profiles">
+            <a id="github-link" href="#" target="_blank" rel="noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+            <a id="linkedin-link" href="#" target="_blank" rel="noreferrer">LinkedIn <span aria-hidden="true">↗</span></a>
+            <a id="leetcode-link" href="#" target="_blank" rel="noreferrer">LeetCode <span aria-hidden="true">↗</span></a>
+            <a id="hackerrank-link" href="#" target="_blank" rel="noreferrer">HackerRank <span aria-hidden="true">↗</span></a>
           </div>
         </div>
 
-        <aside class="hero-side panel">
+        <aside class="hero-side" aria-label="Profile and contact details">
+          <div class="profile-card-top">
+            <span class="card-index">PROFILE / 01</span>
+            <span class="availability"><span class="status-dot" aria-hidden="true"></span>Open to opportunities</span>
+          </div>
           <div class="avatar-wrap">
             <img
               id="profile-avatar"
               src="https://avatars.githubusercontent.com/u/130990066?v=4"
               alt="Portrait of Abhishek Bhaskar Kadam"
             />
+            <span class="avatar-stamp" aria-hidden="true">AK</span>
           </div>
-          <p class="availability">Open to full-time Software Engineer opportunities</p>
-          <ul class="identity-list">
-            <li id="location">Pune, India</li>
-            <li>
-              <a id="email-link" href="mailto:abhishekkadam1061@gmail.com"
-                >abhishekkadam1061@gmail.com</a
-              >
-            </li>
-            <li id="phone-number">+91 8788276933</li>
-          </ul>
+          <div class="profile-card-bottom">
+            <p class="profile-name">Abhishek Bhaskar Kadam</p>
+            <p class="profile-focus">Backend systems <span>·</span> Product UI <span>·</span> Platform migrations</p>
+            <ul class="identity-list">
+              <li><span class="detail-label">Based in</span><span id="location">Pune, India</span></li>
+              <li><span class="detail-label">Email</span><a id="email-link" href="mailto:abhishekkadam1061@gmail.com">abhishekkadam1061@gmail.com</a></li>
+              <li><span class="detail-label">Phone</span><a id="phone-number" href="tel:+918788276933">+91 8788276933</a></li>
+            </ul>
+          </div>
         </aside>
       </section>
 
-      <section class="section reveal">
+      <section class="section stats-section reveal" aria-label="Career highlights">
+        <div class="stats-intro">
+          <p class="eyebrow">A few highlights</p>
+          <p>Reliable systems, practical impact.</p>
+        </div>
         <div class="metrics-grid" id="metrics-grid"></div>
       </section>
 
-      <section class="section reveal" id="about">
+      <section class="section content-section reveal" id="projects">
+        <div class="section-heading section-heading-row">
+          <div>
+            <p class="eyebrow">Selected work / 01—04</p>
+            <h2>Selected engineering work.</h2>
+          </div>
+          <p class="section-summary">Four projects across business workflows, full-stack applications, streaming analytics, and microservices.</p>
+        </div>
+        <div class="project-grid" id="featured-projects"></div>
+
+        <div class="more-projects-section" id="more-projects-section" hidden>
+          <div class="more-projects-heading">
+            <h3 class="subheading">More from GitHub</h3>
+            <span class="eyebrow">More selected work</span>
+          </div>
+          <div class="project-grid" id="live-projects"></div>
+        </div>
+      </section>
+
+      <section class="section content-section reveal" id="experience">
+        <div class="section-heading section-heading-row">
+          <div>
+            <p class="eyebrow">Experience / 02</p>
+            <h2>Banking software, modernization, and production support.</h2>
+          </div>
+          <p class="section-summary">Corporate Actions engineering at LTM, from platform upgrades and Kafka integrations to production reliability.</p>
+        </div>
+        <div class="timeline" id="experience-timeline"></div>
+      </section>
+
+      <section class="section content-section reveal" id="about">
         <div class="section-heading">
-          <p class="eyebrow">About</p>
-        <h2>Software Engineer Focused on Reliable Financial Platforms</h2>
+          <p class="eyebrow">About / 03</p>
+          <h2>Building software that stays dependable.</h2>
         </div>
         <div class="about-grid">
-          <article class="panel">
+          <article class="about-copy panel">
             <p id="summary-text"></p>
           </article>
-          <aside class="panel">
-            <h3>Key Achievements</h3>
+          <aside class="achievement-card panel">
+            <p class="card-index">SELECTED IMPACT</p>
+            <h3>Steady improvements, shipped safely.</h3>
             <ul class="list" id="achievement-list"></ul>
           </aside>
         </div>
       </section>
 
-      <section class="section reveal" id="experience">
-        <div class="section-heading">
-          <p class="eyebrow">Experience</p>
-        <h2>Corporate Actions, Platform Migrations, and Production Reliability</h2>
-        </div>
-        <div class="timeline" id="experience-timeline"></div>
-      </section>
-
-      <section class="section reveal" id="skills">
-        <div class="section-heading">
-          <p class="eyebrow">Tech Stack</p>
-          <h2>Current Skill Matrix</h2>
+      <section class="section content-section reveal" id="skills">
+        <div class="section-heading section-heading-row">
+          <div>
+            <p class="eyebrow">Capabilities / 04</p>
+            <h2>Languages, frameworks, and tools.</h2>
+          </div>
+          <p class="section-summary">A practical stack across backend, frontend, delivery, and quality.</p>
         </div>
         <div class="skills-grid" id="skills-grid"></div>
       </section>
 
-      <section class="section reveal" id="projects">
-        <div class="section-heading">
-          <p class="eyebrow">Projects</p>
-          <h2>Selected Work</h2>
-        </div>
-
-        <p class="projects-summary">Selected work across full-stack applications, event-driven services, and distributed systems.</p>
-        <div class="project-grid" id="featured-projects"></div>
-
-        <div class="more-projects-section" id="more-projects-section" hidden>
-          <h3 class="subheading">More Projects</h3>
-          <div class="project-grid" id="live-projects"></div>
-        </div>
-      </section>
-
-      <section class="section reveal" id="certifications">
-        <div class="section-heading">
-          <p class="eyebrow">Credentials</p>
-          <h2>Recognition and Education</h2>
+      <section class="section content-section reveal" id="certifications">
+        <div class="section-heading section-heading-row">
+          <div>
+            <p class="eyebrow">Credentials / 05</p>
+            <h2>Education, certifications, and recognition.</h2>
+          </div>
         </div>
         <div class="split-grid">
-          <article class="panel">
-            <h3>Certifications and Awards</h3>
+          <article class="credential-card panel">
+            <p class="card-index">CERTIFICATIONS & AWARDS</p>
             <ul class="list" id="certification-list"></ul>
           </article>
-          <article class="panel">
-            <h3>Education</h3>
+          <article class="credential-card panel">
+            <p class="card-index">EDUCATION</p>
             <ul class="list" id="education-list"></ul>
           </article>
         </div>
       </section>
 
-      <section class="section reveal" id="contact">
-        <div class="contact-card panel">
-          <p class="eyebrow">Contact</p>
-          <h2>Let's Build Something Useful Together</h2>
+      <section class="section contact-section reveal" id="contact">
+        <div class="contact-card">
+          <p class="eyebrow">Have a role or a good problem?</p>
+          <h2>Let’s build something useful.</h2>
           <p class="contact-copy">
             I’m open to Software Engineer opportunities across Java, Spring Boot,
-            microservices, and financial technology.
+            microservices, and full-stack application development.
           </p>
           <div class="contact-actions">
-            <a class="btn btn-primary" id="contact-mail-link" href="#" target="_blank" rel="noopener noreferrer">Send Email</a>
-            <a class="btn btn-ghost" id="contact-linkedin-link" href="#" target="_blank" rel="noreferrer"
-              >Message on LinkedIn</a
-            >
+            <a class="btn btn-primary" id="contact-mail-link" href="#">Send me an email <span aria-hidden="true">↗</span></a>
+            <a class="btn btn-secondary" id="contact-linkedin-link" href="#" target="_blank" rel="noreferrer">Connect on LinkedIn <span aria-hidden="true">↗</span></a>
           </div>
         </div>
       </section>
     </main>
 
     <footer class="site-footer">
-      <p>
-        <span id="footer-name">Abhishek Bhaskar Kadam</span> |
-        <span id="footer-year"></span>
-      </p>
+      <p><span id="footer-name">Abhishek Bhaskar Kadam</span> <span class="footer-separator">/</span> <span id="footer-year"></span></p>
       <p class="privacy-note" id="analytics-notice" hidden>
         Anonymous page visits may be counted to understand site traffic. This site does not ask for visitor names or email addresses.
       </p>
@@ -182,4 +206,3 @@
     <script type="module" src="script.js"></script>
   </body>
 </html>
-

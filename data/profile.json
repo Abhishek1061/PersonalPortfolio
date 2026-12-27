@@ -1,7 +1,7 @@
 {
   "name": "Abhishek Bhaskar Kadam",
-  "headline": "Software Engineer | Java | Spring Boot | Microservices",
-  "tagline": "Building secure, resilient BFS platforms across Corporate Actions, event-driven services, and Angular experiences.",
+  "headline": "Software Engineer | Java | Spring Boot | Kafka | Angular",
+  "tagline": "Building reliable backend services and full-stack applications with Java, Spring Boot, Kafka, and Angular.",
   "location": "Pune, Maharashtra, India",
   "phone": "+91 8788276933",
   "email": "abhishekkadam1061@gmail.com",
@@ -13,7 +13,7 @@
     "leetcode": "https://leetcode.com/abhishekkadam1061/",
     "hackerrank": "https://www.hackerrank.com/profile/abhishekkadam101"
   },
-  "summary": "Software Engineer with 2+ years of experience building and supporting banking and financial services platforms. I work across Java and Spring Boot services, Corporate Actions processing, event-driven integrations, security remediation, and Angular interfaces. Recent work includes Spring Boot 3 to 4 and JDK 17 to 21 migrations, ownership of 21 application components, and production-focused improvements backed by testing and observability.",
+  "summary": "Software Engineer with 2+ years of experience designing, modernizing, and supporting Java and Spring Boot services and Angular applications. I work across microservices, event-driven integrations, security remediation, and production reliability. Recent work includes Spring Boot 3 to 4 and JDK 17 to 21 migrations, ownership of 21 application components, and measurable improvements backed by testing and observability.",
   "experience": [
     {
       "title": "Software Engineer",
@@ -35,8 +35,8 @@
   ],
   "achievements": [
     "Migrated application components from Spring Boot 3 to 4 and JDK 17 to 21.",
-    "Maintain and upgrade 21 application components for institutional banking clients.",
-    "Improved Corporate Actions UI performance by 25% through a JavaScript-to-Angular migration with no production regressions.",
+    "Maintain and upgrade 21 application components in a large enterprise platform.",
+    "Improved Angular UI performance by 25% through a JavaScript-to-Angular migration with no production regressions.",
     "Refactored 25+ Java classes and removed 2,400+ deprecated lines without production impact.",
     "Remediated Checkmarx and CVM findings with Snyk and strengthened code quality with SonarQube and JUnit.",
     "Built Kafka producers for asynchronous downstream integration and contributed to microservices migration and validation."
@@ -44,6 +44,7 @@
   "skills": {
     "Languages": [
       "Java 11 / 17 / 21",
+      "Python",
       "JavaScript",
       "TypeScript",
       "SQL"
@@ -97,12 +98,6 @@
       "JIRA",
       "Confluence",
       "Agile / Scrum"
-    ],
-    "Domain": [
-      "Banking and Financial Services",
-      "Corporate Actions",
-      "Equity Markets",
-      "Mutual Fund Reconciliation"
     ]
   },
   "projects": [
