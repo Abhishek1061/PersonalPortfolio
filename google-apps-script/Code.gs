@@ -1,5 +1,6 @@
 const VISITS_TAB = "Visits";
 const SUMMARY_TAB = "Summary";
+const CONTACTS_TAB = "Contact Requests";
 const DUPLICATE_WINDOW_SECONDS = 20;
 const SHEET_TIME_ZONE = "Asia/Kolkata";
 const TIMESTAMP_FORMAT = "dd/MM/yyyy hh:mm:ss AM/PM";
@@ -13,6 +14,7 @@ function setupVisitLogger() {
   PropertiesService.getScriptProperties().setProperty("SPREADSHEET_ID", spreadsheet.getId());
   getOrCreateVisitsSheet_(spreadsheet);
   getOrCreateSummarySheet_(spreadsheet);
+  getOrCreateContactRequestsSheet_(spreadsheet);
   configureIndiaTime_(spreadsheet);
   migrateLegacyUtcTimestamps_(spreadsheet);
 }
@@ -23,7 +25,12 @@ function doGet() {
 }
 
 function doPost(event) {
-  const visit = validateVisit_(event && event.parameter);
+  const parameters = event && event.parameter;
+  if (parameters && parameters.submission_type === "contact") {
+    return handleContactSubmission_(parameters);
+  }
+
+  const visit = validateVisit_(parameters);
   if (!visit) {
     return textResponse_("ignored");
   }
@@ -55,6 +62,93 @@ function doPost(event) {
   } finally {
     lock.releaseLock();
   }
+}
+
+function handleContactSubmission_(parameters) {
+  const requestId = String(parameters.request_id || "");
+  const safeRequestId = /^[a-zA-Z0-9-]{16,80}$/.test(requestId) ? requestId : "";
+  const contact = validateContact_(parameters);
+  if (!contact) return contactResponse_("invalid", safeRequestId);
+
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(5000)) return contactResponse_("error", safeRequestId);
+
+  try {
+    const cache = CacheService.getScriptCache();
+    const dedupeKey = createContactDedupeKey_(contact.requestId);
+    if (cache.get(dedupeKey)) return contactResponse_("duplicate", safeRequestId);
+
+    const spreadsheetId = PropertiesService.getScriptProperties().getProperty("SPREADSHEET_ID");
+    if (!spreadsheetId) throw new Error("Run setupVisitLogger from the Apps Script editor first.");
+    const spreadsheet = SpreadsheetApp.openById(spreadsheetId);
+    const sheet = getOrCreateContactRequestsSheet_(spreadsheet);
+    configureIndiaTime_(spreadsheet);
+    sheet.appendRow([
+      new Date(),
+      safeSheetValue_(contact.name),
+      safeSheetValue_(contact.email),
+      safeSheetValue_(contact.topic),
+      safeSheetValue_(contact.message)
+    ]);
+    cache.put(dedupeKey, "1", 60 * 60 * 6);
+    return contactResponse_("recorded", safeRequestId);
+  } catch (error) {
+    console.error(error);
+    return contactResponse_("error", safeRequestId);
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function validateContact_(parameters) {
+  if (!parameters || String(parameters.website || "").trim()) return null;
+
+  const requestId = String(parameters.request_id || "");
+  const name = cleanContactText_(parameters.name, false).trim();
+  const email = cleanContactText_(parameters.email, false).trim();
+  const topic = cleanContactText_(parameters.topic, false).trim();
+  const message = cleanContactText_(parameters.message, true).trim();
+
+  if (!/^[a-zA-Z0-9-]{16,80}$/.test(requestId)) return null;
+  if (!name || name.length > 80) return null;
+  if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return null;
+  if (topic.length > 120) return null;
+  if (message.length < 10 || message.length > 4000) return null;
+
+  return { requestId: requestId, name: name, email: email, topic: topic, message: message };
+}
+
+function cleanContactText_(value, preserveLineBreaks) {
+  let text = String(value || "");
+  text = preserveLineBreaks
+    ? text.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "")
+    : text.replace(/[\u0000-\u001F\u007F]/g, " ");
+  return preserveLineBreaks ? text.replace(/\r\n?/g, "\n") : text;
+}
+
+function safeSheetValue_(value) {
+  const text = String(value || "");
+  return /^\s*[=+@-]/.test(text) ? "'" + text : text;
+}
+
+function createContactDedupeKey_(requestId) {
+  const bytes = Utilities.computeDigest(
+    Utilities.DigestAlgorithm.SHA_256,
+    "contact|" + requestId,
+    Utilities.Charset.UTF_8
+  );
+  return "contact_" + Utilities.base64EncodeWebSafe(bytes).slice(0, 48);
+}
+
+function contactResponse_(status, requestId) {
+  const safeStatus = ["recorded", "duplicate", "invalid", "error"].includes(status) ? status : "error";
+  const safeId = /^[a-zA-Z0-9-]{16,80}$/.test(String(requestId || "")) ? String(requestId) : "";
+  const payload = JSON.stringify({ type: "portfolio-contact-response", status: safeStatus, requestId: safeId });
+  return HtmlService.createHtmlOutput(
+    "<!doctype html><html><head><meta charset=\"utf-8\"></head><body><script>window.parent.postMessage(" +
+    payload +
+    ", \"*\");</script></body></html>"
+  ).setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
 }
 
 function validateVisit_(parameters) {
@@ -121,6 +215,32 @@ function getOrCreateSummarySheet_(spreadsheet) {
   return sheet;
 }
 
+function getOrCreateContactRequestsSheet_(spreadsheet) {
+  let sheet = spreadsheet.getSheetByName(CONTACTS_TAB);
+  if (!sheet) sheet = spreadsheet.insertSheet(CONTACTS_TAB);
+
+  if (sheet.getLastRow() === 0) {
+    sheet.getRange(1, 1, 1, 5).setValues([[
+      "Timestamp (IST)",
+      "Name",
+      "Email",
+      "Topic",
+      "Message"
+    ]]);
+    sheet.setFrozenRows(1);
+    sheet.getRange("A:A").setNumberFormat(TIMESTAMP_FORMAT);
+    sheet.getRange("A1:E1").setFontWeight("bold");
+    sheet.setColumnWidth(1, 175);
+    sheet.setColumnWidth(2, 180);
+    sheet.setColumnWidth(3, 240);
+    sheet.setColumnWidth(4, 220);
+    sheet.setColumnWidth(5, 480);
+    sheet.getRange("E:E").setWrap(true);
+  }
+
+  return sheet;
+}
+
 function configureIndiaTime_(spreadsheet) {
   if (spreadsheet.getSpreadsheetTimeZone() !== SHEET_TIME_ZONE) {
     spreadsheet.setSpreadsheetTimeZone(SHEET_TIME_ZONE);
@@ -132,6 +252,14 @@ function configureIndiaTime_(spreadsheet) {
       visitsSheet.getRange("A1").setValue("Timestamp (IST)");
     }
     visitsSheet.getRange("A:A").setNumberFormat(TIMESTAMP_FORMAT);
+  }
+
+  const contactsSheet = spreadsheet.getSheetByName(CONTACTS_TAB);
+  if (contactsSheet) {
+    if (contactsSheet.getRange("A1").getValue() !== "Timestamp (IST)") {
+      contactsSheet.getRange("A1").setValue("Timestamp (IST)");
+    }
+    contactsSheet.getRange("A:A").setNumberFormat(TIMESTAMP_FORMAT);
   }
 
   const summarySheet = spreadsheet.getSheetByName(SUMMARY_TAB);

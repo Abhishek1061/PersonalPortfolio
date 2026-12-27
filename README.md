@@ -39,9 +39,9 @@ The AI uses the OpenAI Responses API with a strict output schema. Model use is b
 
 `data/profile.json` contains manually highlighted projects and profile details. `data/projects.generated.json` contains the selected GitHub projects displayed below them. `data/project-analysis-cache.json` stores hashes and analyses so unchanged repositories do not incur another AI request.
 
-## Optional anonymous visit counts in Google Sheets
+## Google Sheets contact form and anonymous visit counts
 
-The site can send anonymous page-view records to a Google Sheet through a small Apps Script web app. It records a timestamp, temporary session identifier, page path, referrer domain, and device class; it does not collect names, email addresses, or IP addresses. Setup steps are in [docs/visitor-analytics.md](docs/visitor-analytics.md). The endpoint remains disabled until its URL is set in `data/analytics-config.json`.
+The bottom contact form sends a visitor's name, email, optional topic, and message to a `Contact Requests` tab in the Google Sheet through an Apps Script web app. The separate `Visits` tab contains anonymous page-view records (timestamp, temporary session identifier, page path, referrer domain, and device class); those records do not include names, email addresses, or IP addresses. Setup and deployment steps are in [docs/visitor-analytics.md](docs/visitor-analytics.md). Both features use the endpoint in `data/analytics-config.json`.
 
 To exclude your own visits in one browser, open the portfolio once with `?excludeVisits=1` at the end of the URL. To count that browser again, use `?includeVisits=1`. The choice is stored locally in that browser and the parameter is removed from the address bar.
 
