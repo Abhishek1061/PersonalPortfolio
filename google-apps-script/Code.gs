@@ -1,6 +1,7 @@
 const VISITS_TAB = "Visits";
 const SUMMARY_TAB = "Summary";
 const CONTACTS_TAB = "Contact Requests";
+const CONTACT_NOTIFICATION_EMAIL = "abhishekkadam1061@gmail.com";
 const DUPLICATE_WINDOW_SECONDS = 20;
 const SHEET_TIME_ZONE = "Asia/Kolkata";
 
@@ -16,6 +17,7 @@ function setupVisitLogger() {
   getOrCreateContactRequestsSheet_(spreadsheet);
   configureIndiaTime_(spreadsheet);
   migrateLegacyUtcTimestamps_(spreadsheet);
+  MailApp.getRemainingDailyQuota();
 }
 
 function doGet() {
@@ -90,6 +92,11 @@ function handleContactSubmission_(parameters) {
       safeSheetValue_(contact.message)
     ]);
     cache.put(dedupeKey, "1", 60 * 60 * 6);
+    try {
+      sendContactNotification_(contact);
+    } catch (notificationError) {
+      console.error("Contact was saved, but the email notification failed: " + notificationError);
+    }
     return contactResponse_("recorded", safeRequestId);
   } catch (error) {
     console.error(error);
@@ -97,6 +104,30 @@ function handleContactSubmission_(parameters) {
   } finally {
     lock.releaseLock();
   }
+}
+
+function sendContactNotification_(contact) {
+  const topic = contact.topic || "(not provided)";
+  const body = [
+    "A new message was submitted through your portfolio contact form.",
+    "",
+    "Name: " + contact.name,
+    "Email: " + contact.email,
+    "Topic: " + topic,
+    "",
+    "Message:",
+    contact.message,
+    "",
+    "The full submission is also saved in the Contact Requests sheet."
+  ].join("\n");
+
+  MailApp.sendEmail({
+    to: CONTACT_NOTIFICATION_EMAIL,
+    subject: "New portfolio contact from " + contact.name,
+    body: body,
+    replyTo: contact.email,
+    name: "Portfolio contact form"
+  });
 }
 
 function validateContact_(parameters) {
