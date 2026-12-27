@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" role="img" aria-labelledby="title desc">
+  <title id="title">Event scheduling and resource allocation dashboard</title>
+  <desc id="desc">A planning dashboard with a venue calendar, room availability, event details, and a resource checklist.</desc>
+  <defs>
+    <linearGradient id="scene" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#10111d"/>
+      <stop offset=".58" stop-color="#202033"/>
+      <stop offset="1" stop-color="#173143"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#ffd36d"/>
+      <stop offset="1" stop-color="#e99b38"/>
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="150%">
+      <feDropShadow dx="0" dy="18" stdDeviation="20" flood-color="#050812" flood-opacity=".45"/>
+    </filter>
+  </defs>
+  <rect width="1200" height="675" rx="34" fill="url(#scene)"/>
+  <circle cx="1060" cy="78" r="225" fill="#35b6d0" opacity=".1"/>
+  <circle cx="132" cy="600" r="210" fill="#dc5261" opacity=".08"/>
+  <g filter="url(#shadow)">
+    <rect x="68" y="56" width="1064" height="563" rx="25" fill="#101723" stroke="#3b4653" stroke-width="2"/>
+    <path d="M93 56h197v563H93a25 25 0 0 1-25-25V81a25 25 0 0 1 25-25Z" fill="#141e2b"/>
+    <circle cx="126" cy="105" r="19" fill="url(#gold)"/>
+    <path d="M116 106h20m-10-10v20" stroke="#312617" stroke-width="3" stroke-linecap="round"/>
+    <text x="157" y="111" fill="#f3f5fa" font-family="Arial,sans-serif" font-size="17" font-weight="700">Gather &amp; Go</text>
+    <text x="105" y="161" fill="#8191a4" font-family="Arial,sans-serif" font-size="10" font-weight="700" letter-spacing="1.4">WORKSPACE</text>
+    <rect x="97" y="176" width="167" height="43" rx="10" fill="#253242"/>
+    <rect x="111" y="190" width="14" height="14" rx="4" fill="#e6ad49"/>
+    <path d="M114 192h8v9h-8zm2-2v4m4-4v4" fill="none" stroke="#15202c" stroke-width="1.4"/>
+    <text x="137" y="202" fill="#edf2f8" font-family="Arial,sans-serif" font-size="12" font-weight="700">Event calendar</text>
+    <g fill="#9aaabc" font-family="Arial,sans-serif" font-size="12">
+      <circle cx="118" cy="247" r="6" fill="#49bed0"/><text x="137" y="251">Venues &amp; rooms</text>
+      <path d="M112 280h12v12h-12z" fill="none" stroke="#9aaabc" stroke-width="1.5"/><text x="137" y="291">Resource planning</text>
+      <circle cx="118" cy="326" r="6" fill="none" stroke="#9aaabc" stroke-width="1.5"/><text x="137" y="330">Guest list</text>
+      <path d="M112 357h12m-12 4h12m-12 4h8" stroke="#9aaabc" stroke-width="1.5"/><text x="137" y="368">Reports</text>
+    </g>
+    <rect x="103" y="550" width="151" height="43" rx="11" fill="#1c2a38"/>
+    <circle cx="123" cy="571" r="10" fill="#ffcb70"/><text x="142" y="568" fill="#f2f5fa" font-family="Arial,sans-serif" font-size="10" font-weight="700">Abhishek K.</text><text x="142" y="581" fill="#8294a6" font-family="Arial,sans-serif" font-size="9">Organizer</text>
+
+    <text x="321" y="108" fill="#f5f7fb" font-family="Arial,sans-serif" font-size="23" font-weight="700">Plan your next event</text>
+    <text x="321" y="132" fill="#98a5b5" font-family="Arial,sans-serif" font-size="12">A clear view of schedules, spaces, and people.</text>
+    <rect x="926" y="82" width="171" height="39" rx="10" fill="url(#gold)"/>
+    <path d="M948 101h14m-7-7v14" stroke="#352716" stroke-width="2" stroke-linecap="round"/>
+    <text x="974" y="106" fill="#302515" font-family="Arial,sans-serif" font-size="11" font-weight="700">Create event</text>
+
+    <g>
+      <rect x="321" y="157" width="231" height="91" rx="14" fill="#1a2532" stroke="#2d3947"/>
+      <rect x="341" y="176" width="32" height="32" rx="9" fill="#3c3425"/><path d="M349 185h16m-16 6h16m-16 6h10" stroke="#f6be57" stroke-width="2" stroke-linecap="round"/>
+      <text x="388" y="186" fill="#99a9b8" font-family="Arial,sans-serif" font-size="10">UPCOMING EVENTS</text><text x="388" y="216" fill="#f5f7fb" font-family="Arial,sans-serif" font-size="23" font-weight="700">12</text><text x="418" y="216" fill="#52d2b2" font-family="Arial,sans-serif" font-size="10">+3 this week</text>
+      <rect x="568" y="157" width="231" height="91" rx="14" fill="#1a2532" stroke="#2d3947"/>
+      <rect x="588" y="176" width="32" height="32" rx="9" fill="#1d3b42"/><path d="M596 190h16m-13-6v12m10-12v12" stroke="#52c3d2" stroke-width="2" stroke-linecap="round"/>
+      <text x="635" y="186" fill="#99a9b8" font-family="Arial,sans-serif" font-size="10">SPACES BOOKED</text><text x="635" y="216" fill="#f5f7fb" font-family="Arial,sans-serif" font-size="23" font-weight="700">08</text><text x="666" y="216" fill="#98a9b9" font-family="Arial,sans-serif" font-size="10">of 14 venues</text>
+      <rect x="815" y="157" width="282" height="91" rx="14" fill="#1a2532" stroke="#2d3947"/>
+      <rect x="836" y="176" width="32" height="32" rx="9" fill="#39252d"/><circle cx="852" cy="192" r="8" fill="none" stroke="#e88483" stroke-width="2"/><path d="M852 187v6l4 2" fill="none" stroke="#e88483" stroke-width="2" stroke-linecap="round"/>
+      <text x="884" y="186" fill="#99a9b8" font-family="Arial,sans-serif" font-size="10">PENDING APPROVAL</text><text x="884" y="216" fill="#f5f7fb" font-family="Arial,sans-serif" font-size="23" font-weight="700">03</text><text x="914" y="216" fill="#98a9b9" font-family="Arial,sans-serif" font-size="10">resource requests</text>
+    </g>
+
+    <rect x="321" y="267" width="776" height="324" rx="16" fill="#151f2b" stroke="#303c49"/>
+    <text x="344" y="298" fill="#f3f5fa" font-family="Arial,sans-serif" font-size="14" font-weight="700">September schedule</text>
+    <text x="344" y="318" fill="#8292a3" font-family="Arial,sans-serif" font-size="10">Week of September 16 – 22, 2024</text>
+    <rect x="918" y="281" width="155" height="29" rx="8" fill="#202c39"/><text x="938" y="300" fill="#c5ced8" font-family="Arial,sans-serif" font-size="10">All locations</text><path d="m1056 293 5 5 5-5" fill="none" stroke="#9aabba" stroke-width="1.5"/>
+    <path d="M344 338h730M344 380h730M344 422h730M344 464h730M344 506h730M344 548h730M414 326v241M508 326v241M602 326v241M696 326v241M790 326v241M884 326v241M978 326v241" stroke="#34404d" stroke-width="1"/>
+    <g fill="#96a4b3" font-family="Arial,sans-serif" font-size="10" text-anchor="middle"><text x="461" y="329">MON 16</text><text x="555" y="329">TUE 17</text><text x="649" y="329">WED 18</text><text x="743" y="329">THU 19</text><text x="837" y="329">FRI 20</text><text x="931" y="329">SAT 21</text><text x="1025" y="329">SUN 22</text></g>
+    <rect x="425" y="348" width="168" height="27" rx="6" fill="#2b564e"/><rect x="425" y="348" width="4" height="27" rx="2" fill="#55d0a4"/><text x="437" y="365" fill="#d9f7ea" font-family="Arial,sans-serif" font-size="9" font-weight="700">Design Summit · Hall A</text>
+    <rect x="613" y="390" width="168" height="27" rx="6" fill="#574529"/><rect x="613" y="390" width="4" height="27" rx="2" fill="#f4bd57"/><text x="625" y="407" fill="#ffe9bb" font-family="Arial,sans-serif" font-size="9" font-weight="700">Partner Workshop · 32 guests</text>
+    <rect x="801" y="432" width="168" height="27" rx="6" fill="#303d65"/><rect x="801" y="432" width="4" height="27" rx="2" fill="#7ca4ff"/><text x="813" y="449" fill="#dfe8ff" font-family="Arial,sans-serif" font-size="9" font-weight="700">Product Launch · Main stage</text>
+    <rect x="519" y="474" width="168" height="27" rx="6" fill="#58333b"/><rect x="519" y="474" width="4" height="27" rx="2" fill="#ef858a"/><text x="531" y="491" fill="#ffe2e3" font-family="Arial,sans-serif" font-size="9" font-weight="700">Community Night · Atrium</text>
+    <rect x="895" y="516" width="168" height="27" rx="6" fill="#2b564e"/><rect x="895" y="516" width="4" height="27" rx="2" fill="#55d0a4"/><text x="907" y="533" fill="#d9f7ea" font-family="Arial,sans-serif" font-size="9" font-weight="700">Team Offsite · Garden room</text>
+  </g>
+</svg>

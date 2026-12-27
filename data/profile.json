@@ -19,17 +19,43 @@
       "title": "Software Engineer",
       "company": "LTM",
       "domain": "Banking and Financial Services | Corporate Actions",
-      "startDate": "2024-06-01",
+      "startDate": "2024-09-01",
       "endDate": "Present",
+      "period": "Sep 2024 — Present",
       "bullets": [
         "Build and enhance Corporate Actions processing systems for institutional banking clients, covering mandatory and voluntary events such as dividends, bonus issues, rights issues, stock splits, and mergers and acquisitions.",
         "Migrated components from Spring Boot 3 to Spring Boot 4 and from JDK 17 to JDK 21, using Claude AI agents to analyze and plan migration work.",
         "Own versioning, upgrades, and ongoing maintenance for 21 application components.",
-        "Remediate Checkmarx and CVM security findings with Snyk to reduce component risk and improve security posture.",
+        "Resolved code security vulnerabilities across 20+ components, remediating Checkmarx and CVM findings with Snyk.",
         "Develop Apache Kafka producers for asynchronous downstream integrations and contribute to monolith-to-microservices migration, event validation, and regression testing.",
         "Migrated Corporate Actions screens from JavaScript to Angular, improving UI performance by 25% with no production regressions.",
-        "Refactored 25+ Java classes and removed 2,400+ lines of deprecated code without production impact; resolved SonarQube issues and added JUnit unit and integration tests.",
+        "Refactored 25+ Java classes and removed 4,400+ lines of deprecated code without production impact; resolved SonarQube issues and added JUnit unit and integration tests.",
         "Perform production debugging and root cause analysis across DEV, UAT, and PROD with ELK Stack, AppDynamics, Autosys, and MySQL; support deployments through Jenkins, Docker, OpenShift, and Kubernetes."
+      ]
+    },
+    {
+      "title": "Graduate Engineer",
+      "company": "LTM",
+      "domain": "Engineering transition | Java, Spring Boot, Angular",
+      "startDate": "2024-06-01",
+      "endDate": "Aug 2024",
+      "period": "Jun 2024 — Aug 2024",
+      "duration": "3 months",
+      "bullets": [
+        "Worked across Java and Spring Boot services and Angular application projects during the graduate engineer period.",
+        "Moved into the Software Engineer role after the graduate engineer period."
+      ]
+    },
+    {
+      "title": "Engineering Intern",
+      "company": "LTM",
+      "domain": "Internship | Java, Spring Boot, Angular, Python",
+      "startDate": "2023-02-01",
+      "endDate": "Apr 2023",
+      "period": "Feb 2023 — Apr 2023",
+      "duration": "3 months",
+      "bullets": [
+        "Learned and worked on Java, Spring Boot, and Angular projects, alongside Python development work."
       ]
     }
   ],
@@ -37,8 +63,9 @@
     "Migrated application components from Spring Boot 3 to 4 and JDK 17 to 21.",
     "Maintain and upgrade 21 application components in a large enterprise platform.",
     "Improved Angular UI performance by 25% through a JavaScript-to-Angular migration with no production regressions.",
-    "Refactored 25+ Java classes and removed 2,400+ deprecated lines without production impact.",
-    "Remediated Checkmarx and CVM findings with Snyk and strengthened code quality with SonarQube and JUnit.",
+    "Refactored 25+ Java classes and removed 4,400+ deprecated lines without production impact.",
+    "Resolved code security vulnerabilities across 20+ components, remediating Checkmarx and CVM findings with Snyk.",
+    "Strengthened code quality with SonarQube and JUnit.",
     "Built Kafka producers for asynchronous downstream integration and contributed to microservices migration and validation."
   ],
   "skills": {
@@ -106,8 +133,8 @@
       "period": "August 2024",
       "category": "Business Workflow",
       "description": "Built an event planning platform for scheduling, resource allocation, client interaction, and role-based access, with a Spring Boot and MySQL backend and an Angular frontend.",
-      "image": "assets/projects/event-venue.jpg",
-      "imageAlt": "Concert venue image used by the event management project",
+      "image": "assets/projects/event-management.svg",
+      "imageAlt": "Event planning dashboard with a venue calendar, room availability, event schedule, and resource requests",
       "tech": [
         "Java",
         "Spring Boot",

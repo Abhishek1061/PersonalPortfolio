@@ -32,31 +32,35 @@
     <rect x="145" y="270" width="108" height="9" rx="5" fill="#91accb" opacity=".55"/>
     <rect x="145" y="309" width="82" height="9" rx="5" fill="#91accb" opacity=".55"/>
     <rect x="145" y="348" width="101" height="9" rx="5" fill="#91accb" opacity=".55"/>
-    <rect x="344" y="118" width="243" height="17" rx="9" fill="#122944"/>
-    <rect x="344" y="148" width="154" height="9" rx="5" fill="#94a5b9"/>
     <rect x="919" y="116" width="119" height="40" rx="20" fill="#e5f3fc"/>
     <circle cx="944" cy="136" r="11" fill="#44a7dd"/>
     <rect x="966" y="131" width="48" height="9" rx="5" fill="#7290ac"/>
     <rect x="344" y="190" width="220" height="119" rx="17" fill="url(#glass)"/>
-    <rect x="368" y="216" width="96" height="8" rx="4" fill="#a7c6e0"/>
-    <rect x="368" y="246" width="144" height="19" rx="9" fill="#f4faff"/>
     <circle cx="526" cy="270" r="16" fill="#48aaff" opacity=".8"/>
     <rect x="582" y="190" width="220" height="119" rx="17" fill="#e8f6f4"/>
-    <rect x="606" y="216" width="92" height="8" rx="4" fill="#6a8e8b"/>
-    <rect x="606" y="246" width="137" height="19" rx="9" fill="#173e4a"/>
     <path d="M606 284h28l12-13 18 10 21-22 18 10 21-20" fill="none" stroke="#1ba58f" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
     <rect x="820" y="190" width="218" height="119" rx="17" fill="#edf1ff"/>
-    <rect x="844" y="216" width="91" height="8" rx="4" fill="#7a87aa"/>
-    <rect x="844" y="246" width="113" height="19" rx="9" fill="#263c68"/>
     <circle cx="1002" cy="265" r="17" fill="#8587f5" opacity=".85"/>
     <rect x="344" y="334" width="694" height="228" rx="17" fill="#fff" stroke="#e2eaf1" stroke-width="2"/>
-    <rect x="371" y="360" width="143" height="12" rx="6" fill="#20364f"/>
-    <rect x="371" y="387" width="91" height="8" rx="4" fill="#98a8ba"/>
     <path d="M378 511l72-43 64 20 70-68 61 29 63-55 69 23 56-36 83 38" fill="none" stroke="#148fc9" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
     <path d="M378 511l72-43 64 20 70-68 61 29 63-55 69 23 56-36 83 38v98H378z" fill="#55b7df" opacity=".14"/>
     <path d="M376 535h626" stroke="#dce6ee" stroke-width="2"/>
     <circle cx="574" cy="420" r="6" fill="#148fc9"/>
     <circle cx="708" cy="394" r="6" fill="#148fc9"/>
     <circle cx="833" cy="410" r="6" fill="#148fc9"/>
+    <g font-family="Arial,sans-serif">
+      <text x="344" y="132" fill="#f4faff" font-size="24" font-weight="700">Account overview</text>
+      <text x="368" y="222" fill="#a7c6e0" font-size="16" font-weight="700" letter-spacing=".7">CHECKING BALANCE</text>
+      <text x="368" y="261" fill="#f4faff" font-size="30" font-weight="700">$ 12,480.50</text>
+      <text x="606" y="222" fill="#587b77" font-size="16" font-weight="700" letter-spacing=".7">SAVINGS</text>
+      <text x="606" y="261" fill="#173e4a" font-size="29" font-weight="700">$ 8,240.00</text>
+      <text x="844" y="222" fill="#667397" font-size="16" font-weight="700" letter-spacing=".7">CREDIT CARD</text>
+      <text x="844" y="261" fill="#263c68" font-size="28" font-weight="700">•••• 2048</text>
+      <text x="371" y="372" fill="#20364f" font-size="22" font-weight="700">Monthly activity</text>
+      <text x="371" y="550" fill="#6b8094" font-size="16">Income</text>
+      <circle cx="410" cy="547" r="4" fill="#1ba58f"/>
+      <text x="427" y="550" fill="#6b8094" font-size="16">Spending</text>
+      <circle cx="468" cy="547" r="4" fill="#148fc9"/>
+    </g>
   </g>
 </svg>

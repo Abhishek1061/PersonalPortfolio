@@ -26,26 +26,20 @@
   <rect x="78" y="105" width="1044" height="64" rx="26" fill="#172447"/>
   <path d="M78 143a26 26 0 0 0 26 26h992a26 26 0 0 0 26-26v26H78z" fill="#172447"/>
   <circle cx="115" cy="137" r="7" fill="#ff7187"/><circle cx="140" cy="137" r="7" fill="#ffc45f"/><circle cx="165" cy="137" r="7" fill="#59dba8"/>
-  <rect x="218" y="130" width="163" height="13" rx="7" fill="#d7e6ff" opacity=".82"/>
   <rect x="116" y="198" width="227" height="301" rx="18" fill="#192749"/>
   <rect x="141" y="223" width="96" height="10" rx="5" fill="#a8bce1"/>
   <g>
     <rect x="141" y="257" width="177" height="50" rx="12" fill="#24345c"/>
     <circle cx="165" cy="282" r="10" fill="#61d7eb"/>
-    <rect x="187" y="273" width="87" height="8" rx="4" fill="#e1ebff"/>
     <rect x="187" y="289" width="57" height="6" rx="3" fill="#7e93bb"/>
     <rect x="141" y="322" width="177" height="50" rx="12" fill="#24345c"/>
     <circle cx="165" cy="347" r="10" fill="#a882ff"/>
-    <rect x="187" y="338" width="87" height="8" rx="4" fill="#e1ebff"/>
     <rect x="187" y="354" width="57" height="6" rx="3" fill="#7e93bb"/>
     <rect x="141" y="387" width="177" height="50" rx="12" fill="#24345c"/>
     <circle cx="165" cy="412" r="10" fill="#61e3a7"/>
-    <rect x="187" y="403" width="87" height="8" rx="4" fill="#e1ebff"/>
     <rect x="187" y="419" width="57" height="6" rx="3" fill="#7e93bb"/>
   </g>
   <rect x="371" y="198" width="716" height="301" rx="18" fill="#151f42" stroke="#35456f" stroke-width="2"/>
-  <rect x="401" y="225" width="188" height="13" rx="7" fill="#dce8ff"/>
-  <rect x="401" y="250" width="115" height="7" rx="4" fill="#8194b9"/>
   <rect x="903" y="219" width="150" height="34" rx="17" fill="#23325b"/>
   <circle cx="926" cy="236" r="6" fill="#5bd9ec"/>
   <rect x="944" y="232" width="85" height="7" rx="4" fill="#9eb0d3"/>
@@ -59,5 +53,17 @@
     <rect width="188" height="28" rx="14" fill="#1e3560"/><circle cx="17" cy="14" r="5" fill="#5bd9ec"/><rect x="32" y="10" width="103" height="7" rx="4" fill="#a8bae1"/>
     <rect x="204" width="188" height="28" rx="14" fill="#1e3560"/><circle cx="221" cy="14" r="5" fill="#a882ff"/><rect x="236" y="10" width="103" height="7" rx="4" fill="#a8bae1"/>
     <rect x="408" width="188" height="28" rx="14" fill="#1e3560"/><circle cx="425" cy="14" r="5" fill="#61e3a7"/><rect x="440" y="10" width="103" height="7" rx="4" fill="#a8bae1"/>
+  </g>
+  <g font-family="Arial,sans-serif">
+    <text x="218" y="141" fill="#d7e6ff" font-size="17" font-weight="700">Customer activity stream</text>
+    <text x="187" y="276" fill="#e1ebff" font-size="12" font-weight="700">SIGN-IN</text>
+    <text x="187" y="341" fill="#e1ebff" font-size="12" font-weight="700">PURCHASE</text>
+    <text x="187" y="406" fill="#e1ebff" font-size="12" font-weight="700">CONTENT VIEW</text>
+    <text x="401" y="239" fill="#dce8ff" font-size="16" font-weight="700">Events per minute</text>
+    <text x="408" y="466" fill="#8799bd" font-size="16">09:00</text>
+    <text x="590" y="466" fill="#8799bd" font-size="16">10:00</text>
+    <text x="770" y="466" fill="#8799bd" font-size="16">11:00</text>
+    <text x="950" y="466" fill="#8799bd" font-size="16">12:00</text>
+    <text x="118" y="529" fill="#96a9ce" font-size="18">Kafka → consumer → dashboard</text>
   </g>
 </svg>
