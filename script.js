@@ -24,7 +24,6 @@ const el = {
   hackerrankLink: document.querySelector("#hackerrank-link"),
   contactMailLink: document.querySelector("#contact-mail-link"),
   contactLinkedinLink: document.querySelector("#contact-linkedin-link"),
-  avatar: document.querySelector("#profile-avatar"),
   footerName: document.querySelector("#footer-name"),
   footerYear: document.querySelector("#footer-year"),
   themeToggle: document.querySelector("#theme-toggle"),
@@ -45,11 +44,13 @@ document.addEventListener("DOMContentLoaded", init);
 function applyTheme(isDark) {
   document.body.classList.toggle("theme-dark", isDark);
   document.documentElement.style.colorScheme = isDark ? "dark" : "light";
+  const themeMeta = document.querySelector('meta[name="theme-color"]');
+  if (themeMeta) themeMeta.content = isDark ? "#090b12" : "#f5f1e8";
 }
 
 function setupThemeToggle() {
   const savedTheme = localStorage.getItem("portfolio-theme");
-  const shouldUseDark = savedTheme === "dark";
+  const shouldUseDark = savedTheme !== "light";
   applyTheme(shouldUseDark);
 
   if (el.themeToggle) {
@@ -77,6 +78,7 @@ async function init() {
   setFooterYear();
   setupThemeToggle();
   setupRevealObserver();
+  setupScrollEffects();
 
   try {
     const profile = await fetchJson(PROFILE_URL);
@@ -425,6 +427,7 @@ function renderEducation(educationList) {
 }
 
 function setupRevealObserver() {
+  const revealDirections = ["reveal--left", "reveal--right", "", "reveal--right", "reveal--left", ""];
   const observer = new IntersectionObserver(
     (entries) => {
       entries.forEach((entry) => {
@@ -440,7 +443,9 @@ function setupRevealObserver() {
   );
 
   document.querySelectorAll(".reveal").forEach((node, index) => {
-    node.style.transitionDelay = `${index * 70}ms`;
+    const direction = revealDirections[index % revealDirections.length];
+    if (direction) node.classList.add(direction);
+    node.style.transitionDelay = `${(index % 3) * 75}ms`;
     observer.observe(node);
   });
 
@@ -479,6 +484,47 @@ function setupRevealObserver() {
 
   updateActiveNavOnScroll();
   window.addEventListener("scroll", updateActiveNavOnScroll, { passive: true });
+}
+
+function setupScrollEffects() {
+  const header = document.querySelector(".site-header");
+  const profileCard = document.querySelector(".hero-side");
+  const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
+  let framePending = false;
+
+  const updateScrollState = () => {
+    framePending = false;
+    const scrollableHeight = document.documentElement.scrollHeight - window.innerHeight;
+    const progress = scrollableHeight > 0 ? (window.scrollY / scrollableHeight) * 100 : 0;
+    document.documentElement.style.setProperty("--scroll-progress", `${progress}%`);
+    header?.classList.toggle("is-scrolled", window.scrollY > 18);
+  };
+
+  const requestScrollUpdate = () => {
+    if (framePending) return;
+    framePending = true;
+    window.requestAnimationFrame(updateScrollState);
+  };
+
+  requestScrollUpdate();
+  window.addEventListener("scroll", requestScrollUpdate, { passive: true });
+  window.addEventListener("resize", requestScrollUpdate, { passive: true });
+
+  if (!profileCard || motionPreference.matches) return;
+
+  profileCard.addEventListener("pointermove", (event) => {
+    if (event.pointerType === "touch") return;
+    const bounds = profileCard.getBoundingClientRect();
+    const horizontal = (event.clientX - bounds.left) / bounds.width - 0.5;
+    const vertical = (event.clientY - bounds.top) / bounds.height - 0.5;
+    profileCard.style.setProperty("--tilt-x", `${horizontal * 2.6}deg`);
+    profileCard.style.setProperty("--tilt-y", `${vertical * -2.1}deg`);
+  });
+
+  profileCard.addEventListener("pointerleave", () => {
+    profileCard.style.setProperty("--tilt-x", "0deg");
+    profileCard.style.setProperty("--tilt-y", "0deg");
+  });
 }
 
 function setFooterYear() {

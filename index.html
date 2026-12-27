@@ -7,7 +7,7 @@
       name="description"
       content="Portfolio of Abhishek Bhaskar Kadam, Software Engineer building Java, Spring Boot, microservices, and Angular applications."
     />
-    <meta name="theme-color" content="#f4f3ed" />
+    <meta name="theme-color" content="#090b12" />
     <title>Abhishek Bhaskar Kadam | Software Engineer</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -17,7 +17,9 @@
     />
     <link rel="stylesheet" href="styles.css" />
   </head>
-  <body>
+  <body class="theme-dark">
+    <div class="entry-swipe" aria-hidden="true"></div>
+    <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
     <a class="skip-link" href="#main-content">Skip to content</a>
 
     <header class="site-header">
@@ -76,12 +78,7 @@
             <span class="availability"><span class="status-dot" aria-hidden="true"></span>Open to opportunities</span>
           </div>
           <div class="avatar-wrap">
-            <img
-              id="profile-avatar"
-              src="https://avatars.githubusercontent.com/u/130990066?v=4"
-              alt="Portrait of Abhishek Bhaskar Kadam"
-            />
-            <span class="avatar-stamp" aria-hidden="true">AK</span>
+            <img class="profile-character" src="assets/hero-coder.svg" alt="Original anime-inspired engineer portrait against a rain-lit city, with subtle gold, red, and cyan energy." />
           </div>
           <div class="profile-card-bottom">
             <p class="profile-name">Abhishek Bhaskar Kadam</p>
@@ -93,6 +90,11 @@
             </ul>
           </div>
         </aside>
+        <a class="scroll-cue" href="#projects" aria-label="Scroll to selected projects">
+          <span class="scroll-cue-line" aria-hidden="true"></span>
+          <span>Scroll to enter</span>
+          <span class="scroll-cue-index">01 / 06</span>
+        </a>
       </section>
 
       <section class="section stats-section reveal" aria-label="Career highlights">
