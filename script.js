@@ -80,6 +80,7 @@ async function init() {
   setupRevealObserver();
   setupScrollEffects();
 
+
   try {
     const profile = await fetchJson(PROFILE_URL);
     state.profile = profile;
@@ -497,6 +498,10 @@ function setupScrollEffects() {
     const scrollableHeight = document.documentElement.scrollHeight - window.innerHeight;
     const progress = scrollableHeight > 0 ? (window.scrollY / scrollableHeight) * 100 : 0;
     document.documentElement.style.setProperty("--scroll-progress", `${progress}%`);
+    const sceneShift = motionPreference.matches ? 0 : window.scrollY * -0.09;
+    const energyTurn = motionPreference.matches ? 0 : progress * 0.24;
+    document.documentElement.style.setProperty("--scene-shift", `${sceneShift}px`);
+    document.documentElement.style.setProperty("--energy-turn", `${energyTurn}deg`);
     header?.classList.toggle("is-scrolled", window.scrollY > 18);
   };
 
