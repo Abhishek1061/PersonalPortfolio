@@ -137,7 +137,7 @@
             <p class="eyebrow">Experience / 02</p>
             <h2>Banking software, modernization, and production support.</h2>
           </div>
-          <p class="section-summary">Corporate Actions engineering at LTM, from platform upgrades and Kafka integrations to production reliability.</p>
+          <p class="section-summary">My path at LTM from an engineering internship through graduate training and into Corporate Actions software engineering.</p>
         </div>
         <div class="timeline" id="experience-timeline"></div>
       </section>
@@ -177,14 +177,27 @@
             <h2>Education, certifications, and recognition.</h2>
           </div>
         </div>
-        <div class="split-grid">
+        <div class="credentials-grid">
           <article class="credential-card panel">
-            <p class="card-index">CERTIFICATIONS & AWARDS</p>
-            <ul class="list" id="certification-list"></ul>
+            <div class="credential-heading">
+              <span class="credential-icon" aria-hidden="true">&lt;/&gt;</span>
+              <div><p class="card-index">01 / LEARNING</p><h3>Certifications</h3></div>
+            </div>
+            <ul class="credential-list" id="certification-list"></ul>
           </article>
           <article class="credential-card panel">
-            <p class="card-index">EDUCATION</p>
-            <ul class="list" id="education-list"></ul>
+            <div class="credential-heading">
+              <span class="credential-icon credential-icon--education" aria-hidden="true">✦</span>
+              <div><p class="card-index">02 / EDUCATION</p><h3>Education pathway</h3></div>
+            </div>
+            <ol class="education-pathway" id="education-list"></ol>
+          </article>
+          <article class="credential-card panel">
+            <div class="credential-heading">
+              <span class="credential-icon credential-icon--award" aria-hidden="true">★</span>
+              <div><p class="card-index">03 / RECOGNITION</p><h3>Awards</h3></div>
+            </div>
+            <ul class="credential-list" id="award-list"></ul>
           </article>
         </div>
       </section>
@@ -197,6 +210,35 @@
             I’m open to Software Engineer opportunities across Java, Spring Boot,
             microservices, and full-stack application development.
           </p>
+          <form class="contact-form" id="contact-form">
+            <input type="hidden" name="submission_type" value="contact" />
+            <input type="hidden" name="request_id" value="" />
+            <div class="contact-honeypot" aria-hidden="true">
+              <label for="contact-website">Leave this field empty</label>
+              <input id="contact-website" name="website" type="text" tabindex="-1" autocomplete="off" />
+            </div>
+            <div class="contact-field">
+              <label for="contact-name">Your name</label>
+              <input id="contact-name" name="name" type="text" autocomplete="name" maxlength="80" required />
+            </div>
+            <div class="contact-field">
+              <label for="contact-email">Email address</label>
+              <input id="contact-email" name="email" type="email" autocomplete="email" maxlength="254" required />
+            </div>
+            <div class="contact-field contact-field-wide">
+              <label for="contact-topic">What would you like to discuss? <span>(optional)</span></label>
+              <input id="contact-topic" name="topic" type="text" maxlength="120" />
+            </div>
+            <div class="contact-field contact-field-wide">
+              <label for="contact-message">Message</label>
+              <textarea id="contact-message" name="message" rows="5" minlength="10" maxlength="4000" required></textarea>
+            </div>
+            <div class="contact-form-footer">
+              <p class="contact-privacy">Your name, email, topic, and message will be stored in a Google Sheet so Abhishek can follow up.</p>
+              <button class="btn btn-primary" type="submit">Send message <span aria-hidden="true">↗</span></button>
+            </div>
+            <p class="contact-form-status" id="contact-form-status" role="status" aria-live="polite"></p>
+          </form>
           <div class="contact-actions">
             <a class="btn btn-primary" id="contact-mail-link" href="#">Send me an email <span aria-hidden="true">↗</span></a>
             <a class="btn btn-secondary" id="contact-linkedin-link" href="#" target="_blank" rel="noreferrer">Connect on LinkedIn <span aria-hidden="true">↗</span></a>
@@ -208,7 +250,7 @@
     <footer class="site-footer">
       <p><span id="footer-name">Abhishek Bhaskar Kadam</span> <span class="footer-separator">/</span> <span id="footer-year"></span></p>
       <p class="privacy-note" id="analytics-notice" hidden>
-        Anonymous page visits may be counted to understand site traffic. This site does not ask for visitor names or email addresses.
+        Anonymous page visits may be counted to understand site traffic. Contact form submissions include the details you provide and are saved in a Google Sheet so Abhishek can follow up.
       </p>
     </footer>
 

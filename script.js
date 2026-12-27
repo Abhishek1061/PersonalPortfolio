@@ -5,7 +5,11 @@ const ANALYTICS_EXCLUSION_KEY = "portfolio-exclude-own-visits";
 const ANALYTICS_SESSION_KEY = "portfolio-anonymous-session";
 
 const state = {
-  profile: null
+  profile: null,
+  contactEndpoint: null,
+  contactFrame: null,
+  contactRequestId: null,
+  contactTimeout: null
 };
 
 const el = {
@@ -24,6 +28,8 @@ const el = {
   hackerrankLink: document.querySelector("#hackerrank-link"),
   contactMailLink: document.querySelector("#contact-mail-link"),
   contactLinkedinLink: document.querySelector("#contact-linkedin-link"),
+  contactForm: document.querySelector("#contact-form"),
+  contactFormStatus: document.querySelector("#contact-form-status"),
   footerName: document.querySelector("#footer-name"),
   footerYear: document.querySelector("#footer-year"),
   themeToggle: document.querySelector("#theme-toggle"),
@@ -36,7 +42,8 @@ const el = {
   moreProjectsSection: document.querySelector("#more-projects-section"),
   analyticsNotice: document.querySelector("#analytics-notice"),
   certificationList: document.querySelector("#certification-list"),
-  educationList: document.querySelector("#education-list")
+  educationList: document.querySelector("#education-list"),
+  awardList: document.querySelector("#award-list")
 };
 
 document.addEventListener("DOMContentLoaded", init);
@@ -79,6 +86,7 @@ async function init() {
   setupThemeToggle();
   setupRevealObserver();
   setupScrollEffects();
+  setupContactForm();
 
 
   try {
@@ -90,7 +98,8 @@ async function init() {
     renderExperience(profile.experience);
     renderSkills(profile.skills);
     renderFeaturedProjects(profile.projects);
-    renderCertifications(profile.certifications, profile.awards ?? []);
+    renderCertifications(profile.certifications);
+    renderAwards(profile.awards ?? []);
     renderEducation(profile.education);
   } catch (error) {
     console.error("Profile data error:", error);
@@ -117,13 +126,106 @@ async function initializeAnonymousAnalytics() {
   try {
     const config = await fetchJson(ANALYTICS_CONFIG_URL);
     const endpoint = String(config.endpoint ?? "").trim();
-    if (!endpoint.startsWith("https://script.google.com/macros/s/")) return;
+    if (!/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec(?:\?.*)?$/.test(endpoint)) return;
 
+    state.contactEndpoint = endpoint;
     el.analyticsNotice.hidden = false;
     if (isOwnerExcludedFromAnalytics()) return;
     submitAnonymousVisit(endpoint);
   } catch (error) {
     console.info("Anonymous analytics is not configured yet.");
+  }
+}
+
+function setupContactForm() {
+  if (!el.contactForm) return;
+  el.contactForm.addEventListener("submit", handleContactSubmit);
+  window.addEventListener("message", handleContactResponse);
+}
+
+async function handleContactSubmit(event) {
+  event.preventDefault();
+  if (!el.contactForm.reportValidity() || state.contactRequestId) return;
+
+  setContactFormBusy(true, "Sending your message…");
+
+  try {
+    const endpoint = state.contactEndpoint || await getContactEndpoint();
+    if (!endpoint) throw new Error("Contact form endpoint is unavailable.");
+
+    const requestId = typeof crypto.randomUUID === "function"
+      ? crypto.randomUUID()
+      : `${Date.now().toString(16)}-${Math.random().toString(16).slice(2).padEnd(16, "0")}`;
+    state.contactRequestId = requestId;
+    el.contactForm.querySelector('[name="request_id"]').value = requestId;
+
+    if (!state.contactFrame) {
+      state.contactFrame = document.createElement("iframe");
+      state.contactFrame.name = "portfolio-contact-response";
+      state.contactFrame.title = "Contact form response";
+      state.contactFrame.hidden = true;
+      document.body.append(state.contactFrame);
+    }
+
+    el.contactForm.method = "POST";
+    el.contactForm.action = endpoint;
+    el.contactForm.target = state.contactFrame.name;
+    state.contactTimeout = window.setTimeout(() => {
+      finishContactRequest(false, "Could not confirm delivery. Please try again or use the email link below.");
+    }, 20000);
+    el.contactForm.submit();
+  } catch (error) {
+    console.error("Contact form error:", error);
+    finishContactRequest(false, "Could not send your message. Please try again or use the email link below.");
+  }
+}
+
+async function getContactEndpoint() {
+  const config = await fetchJson(ANALYTICS_CONFIG_URL);
+  const endpoint = String(config.endpoint ?? "").trim();
+  if (!/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec(?:\?.*)?$/.test(endpoint)) {
+    throw new Error("The configured Apps Script endpoint is not valid.");
+  }
+  state.contactEndpoint = endpoint;
+  return endpoint;
+}
+
+function handleContactResponse(event) {
+  if (!state.contactFrame || event.source !== state.contactFrame.contentWindow) return;
+  const response = event.data;
+  if (!response || response.type !== "portfolio-contact-response" || response.requestId !== state.contactRequestId) return;
+
+  if (response.status === "recorded" || response.status === "duplicate") {
+    el.contactForm.reset();
+    finishContactRequest(true, "Thanks — your message was sent. I’ll be in touch.");
+    return;
+  }
+
+  finishContactRequest(false, "Could not send your message. Please try again or use the email link below.");
+}
+
+function setContactFormBusy(isBusy, message = "") {
+  if (!el.contactForm) return;
+  const submitButton = el.contactForm.querySelector('button[type="submit"]');
+  if (el.contactFormStatus && isBusy) {
+    el.contactFormStatus.classList.remove("is-success", "is-error");
+  }
+  if (submitButton) {
+    submitButton.disabled = isBusy;
+    submitButton.setAttribute("aria-busy", String(isBusy));
+    submitButton.firstChild.textContent = isBusy ? "Sending… " : "Send message ";
+  }
+  if (el.contactFormStatus) el.contactFormStatus.textContent = message;
+}
+
+function finishContactRequest(success, message) {
+  if (state.contactTimeout) window.clearTimeout(state.contactTimeout);
+  state.contactTimeout = null;
+  state.contactRequestId = null;
+  setContactFormBusy(false, message);
+  if (el.contactFormStatus) {
+    el.contactFormStatus.classList.toggle("is-success", success);
+    el.contactFormStatus.classList.toggle("is-error", !success);
   }
 }
 
@@ -268,22 +370,76 @@ function renderBaseMetrics(profile) {
   const years = yearsSince(firstRole.startDate);
 
   const cards = [
-    { value: `${years}+`, label: "Years Experience" },
-    { value: "21", label: "Application Components" },
-    { value: "25%", label: "UI Performance Improvement" },
-    { value: "2,400+", label: "Deprecated Lines Removed" }
+    {
+      value: `${years}+`,
+      label: "Years as a Software Engineer",
+      detail: "Joined LTM as a Graduate Engineer in June 2024, then moved into Software Engineering."
+    },
+    {
+      value: "21",
+      label: "Application Components",
+      detail: "Own upgrades and maintenance across 21 Corporate Actions components."
+    },
+    {
+      value: "25%",
+      label: "UI Performance Improvement",
+      detail: "Angular migration improved Corporate Actions UI performance by 25%, without production regressions."
+    },
+    {
+      value: "4,400+",
+      label: "Deprecated Lines Removed",
+      detail: "Refactored 25+ Java classes and removed 4,400+ deprecated lines safely."
+    },
+    {
+      value: "20+",
+      label: "Components Secured",
+      detail: "Resolved security findings across 20+ components with Snyk, Checkmarx, and CVM."
+    }
   ];
 
   el.metricsGrid.innerHTML = cards
     .map(
-      (card) => `
-        <article class="metric-card panel">
-          <span class="metric-value">${card.value}</span>
-          <span class="metric-label">${card.label}</span>
-        </article>
+      (card, index) => `
+        <details class="metric-card panel" style="--card-index:${index}">
+          <summary class="metric-summary">
+            <span class="metric-face-front">
+              <span class="metric-value">${escapeHtml(card.value)}</span>
+              <span class="metric-label">${escapeHtml(card.label)}</span>
+              <span class="metric-expand" aria-hidden="true">+</span>
+            </span>
+          </summary>
+          <div class="metric-detail">
+            <div class="metric-detail-head">
+              <span class="metric-detail-kicker">WHY IT MATTERS</span>
+              <button class="metric-close" type="button" aria-label="Close ${escapeHtml(card.label)} significance">
+                <span aria-hidden="true">×</span>
+              </button>
+            </div>
+            <p class="metric-back-content">${escapeHtml(card.detail)}</p>
+          </div>
+        </details>
       `
     )
     .join("");
+
+  el.metricsGrid.querySelectorAll(".metric-close").forEach((button) => {
+    button.addEventListener("click", () => {
+      const card = button.closest(".metric-card");
+      const summary = card?.querySelector(".metric-summary");
+      if (!card || !summary) return;
+      card.open = false;
+      summary.focus({ preventScroll: true });
+    });
+  });
+
+  el.metricsGrid.querySelectorAll(".metric-card").forEach((card) => {
+    card.addEventListener("pointerleave", (event) => {
+      if (event.pointerType !== "touch" && card.open) card.open = false;
+    });
+    card.addEventListener("focusout", (event) => {
+      if (card.open && !card.contains(event.relatedTarget)) card.open = false;
+    });
+  });
 }
 
 function renderAchievements(achievements) {
@@ -296,13 +452,15 @@ function renderExperience(experienceList) {
   el.timeline.innerHTML = experienceList
     .map((job) => {
       const bullets = job.bullets.map((item) => `<li>${escapeHtml(item)}</li>`).join("");
-      const dateLabel = `${formatDate(job.startDate)} - ${job.endDate}`;
+      const dateLabel = job.period || `${formatDate(job.startDate)} - ${job.endDate}`;
       return `
         <article class="timeline-item panel">
+          <span class="timeline-node" aria-hidden="true"></span>
           <div class="timeline-head">
             <p class="timeline-role">${escapeHtml(job.title)} | ${escapeHtml(job.company)}</p>
             <span class="timeline-meta">${escapeHtml(dateLabel)}</span>
           </div>
+          ${job.duration ? `<p class="timeline-duration">${escapeHtml(job.duration)}</p>` : ""}
           <p class="timeline-meta">${escapeHtml(job.domain)}</p>
           <ul class="list">${bullets}</ul>
         </article>
@@ -315,11 +473,20 @@ function renderSkills(skills) {
   const entries = Object.entries(skills);
   el.skillsGrid.innerHTML = entries
     .map(([category, values]) => {
-      const chips = values.map((skill) => `<span class="chip">${escapeHtml(skill)}</span>`).join("");
+      const chips = values.map((skill) => {
+        const label = escapeHtml(skill);
+        const mark = skillMark(skill);
+        const icon = skillIcon(skill);
+        return `
+          <span class="skill-logo" role="img" tabindex="0" aria-label="${label}">
+            ${icon ? `<img class="skill-logo-image" src="assets/tech/${icon}.svg" alt="" loading="lazy" decoding="async" />` : `<span class="skill-logo-mark" aria-hidden="true">${escapeHtml(mark)}</span>`}
+            <span class="skill-logo-name">${label}</span>
+          </span>`;
+      }).join("");
       return `
         <article class="skill-card panel">
           <h3>${escapeHtml(category)}</h3>
-          <div class="chip-list">${chips}</div>
+          <div class="skill-logo-grid">${chips}</div>
         </article>
       `;
     })
@@ -362,7 +529,7 @@ function renderFeaturedProjects(projects) {
 
 function getProjectArtwork(projectName) {
   const name = String(projectName ?? "").toLowerCase();
-  if (name.includes("event")) return "assets/projects/event-venue.jpg";
+  if (name.includes("event")) return "assets/projects/event-management.svg";
   if (name.includes("bank")) return "assets/projects/digital-banking.svg";
   if (name.includes("analytics") || name.includes("stream")) return "assets/projects/customer-analytics.svg";
   if (name.includes("commerce") || name.includes("architecture") || name.includes("microservice")) {
@@ -412,19 +579,95 @@ function renderSelectedGithubProjects(projects) {
     .join("");
 }
 
-function renderCertifications(certifications, awards = []) {
-  el.certificationList.innerHTML = [...certifications, ...awards]
-    .map((cert) => `<li><strong>${escapeHtml(cert.title)}</strong> - ${escapeHtml(cert.issuer)} (${escapeHtml(cert.date)})</li>`)
+function renderCertifications(certifications) {
+  el.certificationList.innerHTML = certifications
+    .map((cert, index) => `
+      <li class="credential-entry">
+        <span class="credential-badge credential-badge--${index % 2 ? "teal" : "gold"}" aria-hidden="true"><span>${index === 0 ? "JAVA" : "DEV"}</span></span>
+        <span><strong>${escapeHtml(cert.title)}</strong><span class="credential-detail">${escapeHtml(cert.issuer)} · ${escapeHtml(cert.date)}</span></span>
+      </li>`)
+    .join("");
+}
+
+function renderAwards(awards) {
+  el.awardList.innerHTML = awards
+    .map((award) => `
+      <li class="credential-entry">
+        <span class="award-badge" aria-hidden="true"><span>★</span></span>
+        <span><strong>${escapeHtml(award.title)}</strong><span class="credential-detail">${escapeHtml(award.issuer)} · ${escapeHtml(award.date)}</span></span>
+      </li>`)
     .join("");
 }
 
 function renderEducation(educationList) {
   el.educationList.innerHTML = educationList
     .map(
-      (item) =>
-        `<li><strong>${escapeHtml(item.school)}</strong><br>${escapeHtml(item.degree)}<br>${escapeHtml(item.score)}<br>${escapeHtml(item.period)}</li>`
+      (item, index) => `
+        <li class="education-entry">
+          <span class="education-node" aria-hidden="true">0${index + 1}</span>
+          <span><strong>${escapeHtml(item.school)}</strong><span class="credential-detail">${escapeHtml(item.degree)}</span><span class="credential-detail">${escapeHtml(item.score)} · ${escapeHtml(item.period)}</span></span>
+        </li>`
     )
     .join("");
+}
+
+function skillMark(skill) {
+  const normalized = String(skill).toLowerCase();
+  const marks = {
+    "spring mvc": "MVC",
+    "spring security": "SEC",
+    "spring data jpa": "JPA",
+    "rest apis": "REST",
+    microservices: "MS",
+    "event-driven architecture": "EDA",
+    jwt: "JWT",
+    sql: "SQL",
+    "urbancode": "UC",
+    harness: "HRN",
+    "appdynamics": "AD",
+    autosys: "AS",
+    "cvm remediation": "CVM",
+    snyk: "SN",
+    checkmarx: "CX",
+    "github copilot": "CP",
+    claude: "AI",
+    "agile / scrum": "AG"
+  };
+  if (marks[normalized]) return marks[normalized];
+  return String(skill).replace(/[^A-Za-z0-9]/g, "").slice(0, 3).toUpperCase() || "TECH";
+}
+
+function skillIcon(skill) {
+  const name = String(skill).toLowerCase();
+  const icons = {
+    "java 11 / 17 / 21": "java",
+    python: "python",
+    javascript: "javascript",
+    typescript: "typescript",
+    "spring boot 3 / 4": "spring",
+    hibernate: "hibernate",
+    angular: "angular",
+    html5: "html5",
+    css3: "css3",
+    bootstrap: "bootstrap",
+    mysql: "mysql",
+    "apache kafka": "kafka",
+    docker: "docker",
+    kubernetes: "kubernetes",
+    jenkins: "jenkins",
+    "elk stack": "elasticsearch",
+    sonarqube: "sonarqube",
+    junit: "junit",
+    postman: "postman",
+    git: "git",
+    github: "github",
+    bitbucket: "bitbucket",
+    maven: "maven",
+    bash: "bash",
+    jira: "jira",
+    confluence: "confluence"
+  };
+  return icons[name] ?? "";
 }
 
 function setupRevealObserver() {
