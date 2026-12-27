@@ -189,7 +189,7 @@ function getOrCreateVisitsSheet_(spreadsheet) {
       "Device class"
     ]]);
     sheet.setFrozenRows(1);
-    sheet.getRange("A:A").setNumberFormat(TIMESTAMP_FORMAT);
+    applyTimestampFormat_(sheet);
     sheet.getRange("A1:E1").setFontWeight("bold");
   }
 
@@ -228,7 +228,7 @@ function getOrCreateContactRequestsSheet_(spreadsheet) {
       "Message"
     ]]);
     sheet.setFrozenRows(1);
-    sheet.getRange("A:A").setNumberFormat(TIMESTAMP_FORMAT);
+    applyTimestampFormat_(sheet);
     sheet.getRange("A1:E1").setFontWeight("bold");
     sheet.setColumnWidth(1, 175);
     sheet.setColumnWidth(2, 180);
@@ -251,7 +251,7 @@ function configureIndiaTime_(spreadsheet) {
     if (visitsSheet.getRange("A1").getValue() !== "Timestamp (IST)") {
       visitsSheet.getRange("A1").setValue("Timestamp (IST)");
     }
-    visitsSheet.getRange("A:A").setNumberFormat(TIMESTAMP_FORMAT);
+    applyTimestampFormat_(visitsSheet);
   }
 
   const contactsSheet = spreadsheet.getSheetByName(CONTACTS_TAB);
@@ -259,12 +259,20 @@ function configureIndiaTime_(spreadsheet) {
     if (contactsSheet.getRange("A1").getValue() !== "Timestamp (IST)") {
       contactsSheet.getRange("A1").setValue("Timestamp (IST)");
     }
-    contactsSheet.getRange("A:A").setNumberFormat(TIMESTAMP_FORMAT);
+    applyTimestampFormat_(contactsSheet);
   }
 
   const summarySheet = spreadsheet.getSheetByName(SUMMARY_TAB);
   if (summarySheet && summarySheet.getRange("A4").getValue() !== "Visits today (IST)") {
     summarySheet.getRange("A4").setValue("Visits today (IST)");
+  }
+}
+
+function applyTimestampFormat_(sheet) {
+  try {
+    sheet.getRange("A:A").setNumberFormat(TIMESTAMP_FORMAT);
+  } catch (error) {
+    console.warn("Skipped timestamp formatting for " + sheet.getName() + ": " + error.message);
   }
 }
 
