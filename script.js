@@ -153,11 +153,12 @@ async function handleContactSubmit(event) {
     const endpoint = state.contactEndpoint || await getContactEndpoint();
     if (!endpoint) throw new Error("Contact form endpoint is unavailable.");
 
-    const requestId = typeof crypto.randomUUID === "function"
+    const requestIdField = el.contactForm.querySelector('[name="request_id"]');
+    const requestId = requestIdField.value || (typeof crypto.randomUUID === "function"
       ? crypto.randomUUID()
-      : `${Date.now().toString(16)}-${Math.random().toString(16).slice(2).padEnd(16, "0")}`;
+      : `${Date.now().toString(16)}-${Math.random().toString(16).slice(2).padEnd(16, "0")}`);
     state.contactRequestId = requestId;
-    el.contactForm.querySelector('[name="request_id"]').value = requestId;
+    requestIdField.value = requestId;
 
     if (!state.contactFrame) {
       state.contactFrame = document.createElement("iframe");
@@ -172,7 +173,7 @@ async function handleContactSubmit(event) {
     el.contactForm.target = state.contactFrame.name;
     state.contactTimeout = window.setTimeout(() => {
       finishContactRequest(false, "Could not confirm delivery. Please try again or use the email link below.");
-    }, 20000);
+    }, 12000);
     el.contactForm.submit();
   } catch (error) {
     console.error("Contact form error:", error);
@@ -191,7 +192,9 @@ async function getContactEndpoint() {
 }
 
 function handleContactResponse(event) {
-  if (!state.contactFrame || event.source !== state.contactFrame.contentWindow) return;
+  const isGoogleResponseOrigin = event.origin === "https://script.google.com" ||
+    /^https:\/\/(?:[a-z0-9-]+\.)*googleusercontent\.com$/i.test(event.origin);
+  if (!isGoogleResponseOrigin || !state.contactRequestId) return;
   const response = event.data;
   if (!response || response.type !== "portfolio-contact-response" || response.requestId !== state.contactRequestId) return;
 

@@ -144,7 +144,7 @@ function contactResponse_(status, requestId) {
   const safeId = /^[a-zA-Z0-9-]{16,80}$/.test(String(requestId || "")) ? String(requestId) : "";
   const payload = JSON.stringify({ type: "portfolio-contact-response", status: safeStatus, requestId: safeId });
   return HtmlService.createHtmlOutput(
-    "<!doctype html><html><head><meta charset=\"utf-8\"></head><body><script>window.parent.postMessage(" +
+    "<!doctype html><html><head><meta charset=\"utf-8\"></head><body><script>window.top.postMessage(" +
     payload +
     ", \"*\");</script></body></html>"
   ).setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
