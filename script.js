@@ -9,7 +9,8 @@ const state = {
   contactEndpoint: null,
   contactFrame: null,
   contactRequestId: null,
-  contactTimeout: null
+  contactTimeout: null,
+  contactProgressTimer: null
 };
 
 const el = {
@@ -33,6 +34,15 @@ const el = {
   footerName: document.querySelector("#footer-name"),
   footerYear: document.querySelector("#footer-year"),
   themeToggle: document.querySelector("#theme-toggle"),
+  nav: document.querySelector("#site-nav"),
+  navMenuToggle: document.querySelector("#nav-menu-toggle"),
+  copyEmailButton: document.querySelector("#copy-email-button"),
+  projectSearch: document.querySelector("#project-search"),
+  projectSearchToggle: document.querySelector("#project-search-toggle"),
+  projectSearchInput: document.querySelector("#project-search-input"),
+  projectSearchClear: document.querySelector("#project-search-clear"),
+  projectResults: document.querySelector("#project-results"),
+  projectEmpty: document.querySelector("#project-empty"),
   metricsGrid: document.querySelector("#metrics-grid"),
   achievementList: document.querySelector("#achievement-list"),
   timeline: document.querySelector("#experience-timeline"),
@@ -77,8 +87,247 @@ function updateThemeButtonLabel() {
   const isDark = document.body.classList.contains("theme-dark");
   const icon = el.themeToggle.querySelector(".theme-toggle-icon");
   const text = el.themeToggle.querySelector(".theme-toggle-text");
+  el.themeToggle.setAttribute("aria-pressed", String(isDark));
+  el.themeToggle.setAttribute("aria-label", `Switch to ${isDark ? "light" : "dark"} mode`);
   if (icon) icon.textContent = isDark ? "☀" : "☾";
   if (text) text.textContent = isDark ? "Light" : "Dark";
+}
+
+function setupNavigationMenu() {
+  if (!el.nav || !el.navMenuToggle) return;
+  const closeMenu = () => {
+    el.nav.classList.remove("is-open");
+    el.navMenuToggle.setAttribute("aria-expanded", "false");
+    el.navMenuToggle.setAttribute("aria-label", "Open navigation menu");
+  };
+
+  el.navMenuToggle.addEventListener("click", () => {
+    const willOpen = !el.nav.classList.contains("is-open");
+    el.nav.classList.toggle("is-open", willOpen);
+    el.navMenuToggle.setAttribute("aria-expanded", String(willOpen));
+    el.navMenuToggle.setAttribute("aria-label", willOpen ? "Close navigation menu" : "Open navigation menu");
+    if (willOpen) {
+      const trigger = el.navMenuToggle.getBoundingClientRect();
+      const menu = el.nav.getBoundingClientRect();
+      const originX = Math.max(16, Math.min(menu.width - 16, trigger.left + trigger.width / 2 - menu.left));
+      el.nav.style.setProperty("--menu-origin-x", `${originX}px`);
+      el.nav.querySelector("a.active")?.focus({ preventScroll: true });
+    }
+  });
+
+  el.nav.querySelectorAll("a").forEach((link) => link.addEventListener("click", closeMenu));
+  document.addEventListener("pointerdown", (event) => {
+    if (!el.nav.contains(event.target) && !el.navMenuToggle.contains(event.target)) closeMenu();
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") closeMenu();
+  });
+  window.addEventListener("resize", closeMenu, { passive: true });
+}
+
+function setupProjectSearch() {
+  if (!el.projectSearch || !el.projectSearchInput || !el.projectSearchToggle) return;
+  el.projectSearchToggle.addEventListener("click", () => {
+    const isOpen = el.projectSearch.classList.toggle("is-open");
+    el.projectSearchToggle.setAttribute("aria-expanded", String(isOpen));
+    el.projectSearchInput.tabIndex = isOpen ? 0 : -1;
+    if (isOpen) el.projectSearchInput.focus();
+  });
+
+  el.projectSearchInput.addEventListener("input", () => {
+    if (el.projectSearchClear) el.projectSearchClear.hidden = !el.projectSearchInput.value;
+    applyProjectSearch();
+  });
+  el.projectSearchClear?.addEventListener("click", () => {
+    el.projectSearchInput.value = "";
+    el.projectSearchClear.hidden = true;
+    applyProjectSearch();
+    el.projectSearchInput.focus();
+  });
+  el.projectSearchInput.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape") return;
+    if (el.projectSearchInput.value) {
+      el.projectSearchInput.value = "";
+      if (el.projectSearchClear) el.projectSearchClear.hidden = true;
+      applyProjectSearch();
+    } else {
+      el.projectSearch.classList.remove("is-open");
+      el.projectSearchToggle.setAttribute("aria-expanded", "false");
+      el.projectSearchInput.tabIndex = -1;
+      el.projectSearchToggle.focus();
+    }
+  });
+}
+
+function applyProjectSearch() {
+  const query = String(el.projectSearchInput?.value ?? "").trim().toLowerCase();
+  const cards = [...document.querySelectorAll("#featured-projects .project-card, #live-projects .project-card")];
+  let visibleCount = 0;
+  cards.forEach((card) => {
+    const matches = !query || card.textContent.toLowerCase().includes(query);
+    card.hidden = !matches;
+    if (matches) visibleCount += 1;
+  });
+
+  if (el.projectEmpty) el.projectEmpty.hidden = !query || visibleCount > 0;
+  if (el.projectResults) {
+    el.projectResults.textContent = query
+      ? `${visibleCount} ${visibleCount === 1 ? "project" : "projects"} found for “${el.projectSearchInput.value.trim()}”`
+      : cards.length ? `${cards.length} projects · browse by technology` : "Browse selected work";
+  }
+}
+
+function setupMagneticButtons() {
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  document.querySelectorAll(".hero-ctas .btn-primary, .header-contact, .contact-actions .btn-primary").forEach((button) => {
+    button.classList.add("magnetic-button");
+    button.addEventListener("pointermove", (event) => {
+      if (event.pointerType === "touch") return;
+      const rect = button.getBoundingClientRect();
+      const x = (event.clientX - rect.left - rect.width / 2) * 0.12;
+      const y = (event.clientY - rect.top - rect.height / 2) * 0.15;
+      button.style.setProperty("--mag-x", `${Math.max(-7, Math.min(7, x))}px`);
+      button.style.setProperty("--mag-y", `${Math.max(-6, Math.min(6, y))}px`);
+    });
+    button.addEventListener("pointerleave", () => {
+      button.style.setProperty("--mag-x", "0px");
+      button.style.setProperty("--mag-y", "0px");
+    });
+  });
+}
+
+function setupHoldToCopy() {
+  const button = el.copyEmailButton;
+  if (!button) return;
+  const label = button.querySelector(".copy-email-label");
+  const status = button.querySelector(".copy-email-status");
+  const holdDuration = 850;
+  let holdTimer = 0;
+  let releaseTimer = 0;
+  let completed = false;
+
+  const resetHold = () => {
+    button.classList.remove("is-holding");
+    window.clearTimeout(holdTimer);
+    holdTimer = 0;
+    if (!completed && status) status.textContent = "";
+  };
+  const startHold = (event) => {
+    if (event.type === "keydown" && event.repeat) return;
+    if (event.type === "pointerdown" && event.pointerType === "mouse" && event.button !== 0) return;
+    window.clearTimeout(releaseTimer);
+    completed = false;
+    button.classList.add("is-holding");
+    if (status) status.textContent = "Keep holding to copy your email address.";
+    holdTimer = window.setTimeout(async () => {
+      completed = true;
+      button.classList.remove("is-holding");
+      button.classList.add("is-copied");
+      const email = el.emailLink?.textContent.trim();
+      try {
+        if (!email || !navigator.clipboard?.writeText) throw new Error("Clipboard unavailable");
+        await navigator.clipboard.writeText(email);
+        if (label) label.textContent = "Email copied";
+        if (status) status.textContent = "Email address copied to clipboard.";
+      } catch {
+        if (label) label.textContent = "Copy unavailable";
+        if (status) status.textContent = "Clipboard access is unavailable. Use the email link above.";
+      }
+      releaseTimer = window.setTimeout(() => {
+        button.classList.remove("is-copied");
+        if (label) label.textContent = "Hold to copy email";
+        if (status) status.textContent = "";
+      }, 2400);
+    }, holdDuration);
+  };
+
+  button.addEventListener("pointerdown", (event) => {
+    startHold(event);
+    if (event.pointerType !== "mouse") button.setPointerCapture?.(event.pointerId);
+  });
+  button.addEventListener("pointerup", resetHold);
+  button.addEventListener("pointercancel", resetHold);
+  button.addEventListener("pointerleave", (event) => {
+    if (event.buttons) resetHold();
+  });
+  button.addEventListener("keydown", (event) => {
+    if (event.key === " " || event.key === "Enter") startHold(event);
+  });
+  button.addEventListener("keyup", (event) => {
+    if (event.key === " " || event.key === "Enter") resetHold();
+  });
+  button.addEventListener("blur", resetHold);
+}
+
+function setupProjectSaving() {
+  [el.featuredProjects, el.liveProjects].forEach((grid) => grid?.addEventListener("click", (event) => {
+    const button = event.target instanceof Element ? event.target.closest("[data-project-save]") : null;
+    if (!button) return;
+    const key = button.dataset.projectSave;
+    const saved = getSavedProjects();
+    const isSaved = saved.includes(key);
+    const nextSaved = isSaved ? saved.filter((item) => item !== key) : [...saved, key];
+    try {
+      localStorage.setItem("portfolio-saved-projects", JSON.stringify(nextSaved));
+    } catch (error) {
+      console.info("Could not save this project in browser storage.", error);
+    }
+    setSavedButtonState(button, !isSaved);
+  }));
+}
+
+function getSavedProjects() {
+  try {
+    const saved = JSON.parse(localStorage.getItem("portfolio-saved-projects") || "[]");
+    return Array.isArray(saved) ? saved : [];
+  } catch {
+    return [];
+  }
+}
+
+function setSavedButtonState(button, isSaved) {
+  button.setAttribute("aria-pressed", String(isSaved));
+  button.setAttribute("aria-label", `${isSaved ? "Remove" : "Save"} ${button.dataset.projectName} ${isSaved ? "from" : "to"} saved projects`);
+  button.title = isSaved ? "Remove from saved projects" : "Save project";
+  button.classList.toggle("is-saved", isSaved);
+}
+
+function renderProjectSaveButton(projectKey, projectName) {
+  const key = String(projectKey ?? projectName);
+  const isSaved = getSavedProjects().includes(key);
+  const safeName = escapeHtml(projectName);
+  return `<button class="project-save${isSaved ? " is-saved" : ""}" type="button" data-project-save="${escapeHtml(key)}" data-project-name="${safeName}" aria-pressed="${isSaved}" aria-label="${isSaved ? "Remove" : "Save"} ${safeName} ${isSaved ? "from" : "to"} saved projects" title="${isSaved ? "Remove from saved projects" : "Save project"}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 8.7c0 5.5-8.8 11-8.8 11s-8.8-5.5-8.8-11a4.8 4.8 0 0 1 8.8-2.5 4.8 4.8 0 0 1 8.8 2.5Z"></path></svg></button>`;
+}
+
+function bindVelocityTilt(root) {
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  root.querySelectorAll(".project-card, .skill-card").forEach((card) => {
+    if (card.dataset.tiltBound) return;
+    card.dataset.tiltBound = "true";
+    let previousX = 0;
+    let previousY = 0;
+    let previousTime = 0;
+    card.addEventListener("pointermove", (event) => {
+      if (event.pointerType === "touch") return;
+      const rect = card.getBoundingClientRect();
+      const now = performance.now();
+      const elapsed = previousTime ? Math.max(8, now - previousTime) : 16;
+      const velocityX = previousTime ? Math.max(-2.6, Math.min(2.6, (event.clientX - previousX) / elapsed)) : 0;
+      const velocityY = previousTime ? Math.max(-2.6, Math.min(2.6, (event.clientY - previousY) / elapsed)) : 0;
+      const pointerX = (event.clientX - rect.left) / rect.width - 0.5;
+      const pointerY = (event.clientY - rect.top) / rect.height - 0.5;
+      card.style.setProperty("--tilt-x", `${Math.max(-7, Math.min(7, pointerX * 5 + velocityX * 1.4))}deg`);
+      card.style.setProperty("--tilt-y", `${Math.max(-6, Math.min(6, pointerY * -4 - velocityY * 1.1))}deg`);
+      previousX = event.clientX;
+      previousY = event.clientY;
+      previousTime = now;
+    });
+    card.addEventListener("pointerleave", () => {
+      previousTime = 0;
+      card.style.setProperty("--tilt-x", "0deg");
+      card.style.setProperty("--tilt-y", "0deg");
+    });
+  });
 }
 
 async function init() {
@@ -87,6 +336,11 @@ async function init() {
   setupRevealObserver();
   setupScrollEffects();
   setupContactForm();
+  setupNavigationMenu();
+  setupProjectSearch();
+  setupMagneticButtons();
+  setupHoldToCopy();
+  setupProjectSaving();
 
 
   try {
@@ -145,7 +399,7 @@ function setupContactForm() {
 
 async function handleContactSubmit(event) {
   event.preventDefault();
-  if (!el.contactForm.reportValidity() || state.contactRequestId) return;
+  if (!el.contactForm.reportValidity() || state.contactRequestId || el.contactForm.querySelector('button[type="submit"]')?.disabled) return;
 
   setContactFormBusy(true, "Sending your message…");
 
@@ -216,6 +470,19 @@ function setContactFormBusy(isBusy, message = "") {
   if (submitButton) {
     submitButton.disabled = isBusy;
     submitButton.setAttribute("aria-busy", String(isBusy));
+    submitButton.classList.toggle("is-submitting", isBusy);
+    if (isBusy) {
+      window.clearInterval(state.contactProgressTimer);
+      submitButton.style.setProperty("--submit-progress", "4%");
+      state.contactProgressTimer = window.setInterval(() => {
+        const current = Number.parseFloat(submitButton.style.getPropertyValue("--submit-progress")) || 4;
+        submitButton.style.setProperty("--submit-progress", `${Math.min(91, current + 5)}%`);
+      }, 500);
+    } else {
+      window.clearInterval(state.contactProgressTimer);
+      state.contactProgressTimer = null;
+      if (!submitButton.classList.contains("is-complete")) submitButton.style.setProperty("--submit-progress", "0%");
+    }
     submitButton.firstChild.textContent = isBusy ? "Sending… " : "Send message ";
   }
   if (el.contactFormStatus) el.contactFormStatus.textContent = message;
@@ -225,7 +492,16 @@ function finishContactRequest(success, message) {
   if (state.contactTimeout) window.clearTimeout(state.contactTimeout);
   state.contactTimeout = null;
   state.contactRequestId = null;
+  const submitButton = el.contactForm?.querySelector('button[type="submit"]');
+  if (success && submitButton) {
+    submitButton.classList.add("is-complete");
+    submitButton.style.setProperty("--submit-progress", "100%");
+  }
   setContactFormBusy(false, message);
+  if (submitButton) window.setTimeout(() => {
+    submitButton.classList.remove("is-complete");
+    submitButton.style.setProperty("--submit-progress", "0%");
+  }, success ? 700 : 0);
   if (el.contactFormStatus) {
     el.contactFormStatus.classList.toggle("is-success", success);
     el.contactFormStatus.classList.toggle("is-error", !success);
@@ -494,6 +770,7 @@ function renderSkills(skills) {
       `;
     })
     .join("");
+  bindVelocityTilt(el.skillsGrid);
 }
 
 function renderFeaturedProjects(projects) {
@@ -523,11 +800,15 @@ function renderFeaturedProjects(projects) {
           <div class="project-meta">
             <span>${escapeHtml(project.period)}</span>
             <span class="impact-pill">Featured</span>
+            ${renderProjectSaveButton(project.repo, project.name)}
           </div>
         </article>
       `;
     })
     .join("");
+  el.featuredProjects.setAttribute("aria-busy", "false");
+  bindVelocityTilt(el.featuredProjects);
+  applyProjectSearch();
 }
 
 function getProjectArtwork(projectName) {
@@ -544,6 +825,8 @@ function getProjectArtwork(projectName) {
 function renderSelectedGithubProjects(projects) {
   if (!Array.isArray(projects) || projects.length === 0) {
     el.moreProjectsSection.hidden = true;
+    el.liveProjects.setAttribute("aria-busy", "false");
+    applyProjectSearch();
     return;
   }
 
@@ -575,11 +858,15 @@ function renderSelectedGithubProjects(projects) {
           <div class="project-meta">
             <span>${escapeHtml(project.language || "Mixed")}</span>
             <span class="impact-pill">GitHub</span>
+            ${renderProjectSaveButton(project.url, project.name)}
           </div>
         </article>
       `;
     })
     .join("");
+  el.liveProjects.setAttribute("aria-busy", "false");
+  bindVelocityTilt(el.liveProjects);
+  applyProjectSearch();
 }
 
 function renderCertifications(certifications) {
@@ -703,6 +990,10 @@ function setupRevealObserver() {
     navLinks.forEach((link) => {
       const isActive = link.getAttribute("href") === `#${id}`;
       link.classList.toggle("active", isActive);
+      if (isActive && el.nav) {
+        el.nav.style.setProperty("--pill-left", `${link.offsetLeft}px`);
+        el.nav.style.setProperty("--pill-width", `${link.offsetWidth}px`);
+      }
     });
   };
 
@@ -731,6 +1022,7 @@ function setupRevealObserver() {
 
   updateActiveNavOnScroll();
   window.addEventListener("scroll", updateActiveNavOnScroll, { passive: true });
+  window.addEventListener("resize", updateActiveNavOnScroll, { passive: true });
 }
 
 function setupScrollEffects() {

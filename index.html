@@ -33,7 +33,8 @@
           </span>
         </a>
 
-        <nav class="site-nav" aria-label="Main navigation">
+        <nav class="site-nav" id="site-nav" aria-label="Main navigation">
+          <span class="nav-indicator" aria-hidden="true"></span>
           <a href="#projects">Projects</a>
           <a href="#experience">Experience</a>
           <a href="#about">About</a>
@@ -42,7 +43,10 @@
         </nav>
 
         <div class="header-actions">
-          <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle dark mode">
+          <button class="nav-menu-toggle" id="nav-menu-toggle" type="button" aria-controls="site-nav" aria-expanded="false" aria-label="Open navigation menu">
+            <span aria-hidden="true"></span><span aria-hidden="true"></span>
+          </button>
+          <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to light mode" aria-pressed="true">
             <span class="theme-toggle-icon" aria-hidden="true">☾</span>
             <span class="theme-toggle-text">Dark</span>
           </button>
@@ -71,6 +75,11 @@
             <a id="leetcode-link" href="#" target="_blank" rel="noreferrer">LeetCode <span aria-hidden="true">↗</span></a>
             <a id="hackerrank-link" href="#" target="_blank" rel="noreferrer">HackerRank <span aria-hidden="true">↗</span></a>
           </div>
+          <button class="copy-email-button" id="copy-email-button" type="button" aria-label="Hold to copy email address">
+            <span class="copy-email-progress" aria-hidden="true"></span>
+            <span class="copy-email-label">Hold to copy email</span>
+            <span class="copy-email-status sr-only" role="status" aria-live="polite"></span>
+          </button>
         </div>
 
         <aside class="hero-side" aria-label="Profile and contact details">
@@ -120,14 +129,35 @@
           </div>
           <p class="section-summary">Four projects across business workflows, full-stack applications, streaming analytics, and microservices.</p>
         </div>
-        <div class="project-grid" id="featured-projects"></div>
+        <div class="project-tools">
+          <p class="project-results" id="project-results" aria-live="polite">Browse selected work</p>
+          <div class="project-search" id="project-search">
+            <button class="project-search-toggle" id="project-search-toggle" type="button" aria-expanded="false" aria-controls="project-search-input" aria-label="Search projects">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 4.5 4.5"></path></svg>
+              <span>Search projects</span>
+            </button>
+            <label class="sr-only" for="project-search-input">Search projects by name, description, or technology</label>
+            <input id="project-search-input" type="search" placeholder="Try Java, Kafka, Angular…" autocomplete="off" tabindex="-1" />
+            <button class="project-search-clear" id="project-search-clear" type="button" aria-label="Clear project search" hidden>Clear</button>
+          </div>
+        </div>
+        <div class="project-grid" id="featured-projects" aria-busy="true">
+          <div class="project-skeleton" aria-hidden="true"><span></span><i></i><i></i><i></i></div>
+          <div class="project-skeleton" aria-hidden="true"><span></span><i></i><i></i><i></i></div>
+          <div class="project-skeleton" aria-hidden="true"><span></span><i></i><i></i><i></i></div>
+          <div class="project-skeleton" aria-hidden="true"><span></span><i></i><i></i><i></i></div>
+        </div>
+        <p class="project-empty" id="project-empty" hidden>No projects match that search. Try another skill or project name.</p>
 
-        <div class="more-projects-section" id="more-projects-section" hidden>
+        <div class="more-projects-section" id="more-projects-section">
           <div class="more-projects-heading">
             <h3 class="subheading">More from GitHub</h3>
             <span class="eyebrow">More selected work</span>
           </div>
-          <div class="project-grid" id="live-projects"></div>
+          <div class="project-grid" id="live-projects" aria-busy="true">
+            <div class="project-skeleton" aria-hidden="true"><span></span><i></i><i></i><i></i></div>
+            <div class="project-skeleton" aria-hidden="true"><span></span><i></i><i></i><i></i></div>
+          </div>
         </div>
       </section>
 
