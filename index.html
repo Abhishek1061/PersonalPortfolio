@@ -12,7 +12,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400..700&family=Manrope:wght@400..800&family=Space+Grotesk:wght@400..700&display=swap"
       rel="stylesheet"
     />
     <link rel="stylesheet" href="styles.css" />
@@ -137,7 +137,7 @@
               <span>Search projects</span>
             </button>
             <label class="sr-only" for="project-search-input">Search projects by name, description, or technology</label>
-            <input id="project-search-input" type="search" placeholder="Try Java, Kafka, Angular…" autocomplete="off" tabindex="-1" />
+            <input id="project-search-input" type="search" placeholder="Search projects and GitHub…" autocomplete="off" tabindex="-1" />
             <button class="project-search-clear" id="project-search-clear" type="button" aria-label="Clear project search" hidden>Clear</button>
           </div>
         </div>
@@ -148,6 +148,13 @@
           <div class="project-skeleton" aria-hidden="true"><span></span><i></i><i></i><i></i></div>
         </div>
         <p class="project-empty" id="project-empty" hidden>No projects match that search. Try another skill or project name.</p>
+        <div class="github-live-results" id="github-live-results" hidden>
+          <div class="github-live-heading">
+            <h3>Live GitHub search</h3>
+            <p id="github-live-status" role="status" aria-live="polite"></p>
+          </div>
+          <div class="project-grid" id="github-live-grid" aria-busy="false"></div>
+        </div>
 
         <div class="more-projects-section" id="more-projects-section">
           <div class="more-projects-heading">

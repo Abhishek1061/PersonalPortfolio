@@ -10,7 +10,12 @@ const state = {
   contactFrame: null,
   contactRequestId: null,
   contactTimeout: null,
-  contactProgressTimer: null
+  contactProgressTimer: null,
+  githubRepos: null,
+  githubReposPromise: null,
+  githubSearchSequence: 0,
+  githubSearchStatus: "idle",
+  githubSearchItems: []
 };
 
 const el = {
@@ -43,6 +48,9 @@ const el = {
   projectSearchClear: document.querySelector("#project-search-clear"),
   projectResults: document.querySelector("#project-results"),
   projectEmpty: document.querySelector("#project-empty"),
+  githubLiveResults: document.querySelector("#github-live-results"),
+  githubLiveStatus: document.querySelector("#github-live-status"),
+  githubLiveGrid: document.querySelector("#github-live-grid"),
   metricsGrid: document.querySelector("#metrics-grid"),
   achievementList: document.querySelector("#achievement-list"),
   timeline: document.querySelector("#experience-timeline"),
@@ -136,12 +144,12 @@ function setupProjectSearch() {
 
   el.projectSearchInput.addEventListener("input", () => {
     if (el.projectSearchClear) el.projectSearchClear.hidden = !el.projectSearchInput.value;
-    applyProjectSearch();
+    searchGithubProjects(el.projectSearchInput.value);
   });
   el.projectSearchClear?.addEventListener("click", () => {
     el.projectSearchInput.value = "";
     el.projectSearchClear.hidden = true;
-    applyProjectSearch();
+    searchGithubProjects("");
     el.projectSearchInput.focus();
   });
   el.projectSearchInput.addEventListener("keydown", (event) => {
@@ -149,7 +157,7 @@ function setupProjectSearch() {
     if (el.projectSearchInput.value) {
       el.projectSearchInput.value = "";
       if (el.projectSearchClear) el.projectSearchClear.hidden = true;
-      applyProjectSearch();
+      searchGithubProjects("");
     } else {
       el.projectSearch.classList.remove("is-open");
       el.projectSearchToggle.setAttribute("aria-expanded", "false");
@@ -169,12 +177,273 @@ function applyProjectSearch() {
     if (matches) visibleCount += 1;
   });
 
-  if (el.projectEmpty) el.projectEmpty.hidden = !query || visibleCount > 0;
+  const liveCount = state.githubSearchItems.length;
+  const isLoadingGithub = state.githubSearchStatus === "loading";
+  if (el.projectEmpty) {
+    el.projectEmpty.hidden = !query || query.length < 2 || visibleCount > 0 || liveCount > 0 || isLoadingGithub;
+    el.projectEmpty.textContent = "No matching cards in the featured selection yet. Check the GitHub results below.";
+  }
   if (el.projectResults) {
     el.projectResults.textContent = query
-      ? `${visibleCount} ${visibleCount === 1 ? "project" : "projects"} found for “${el.projectSearchInput.value.trim()}”`
+      ? `${visibleCount} featured project${visibleCount === 1 ? "" : "s"} match${visibleCount === 1 ? "es" : ""}${query.length < 2 ? " · type 2+ characters to search GitHub" : isLoadingGithub ? " · searching GitHub…" : ` · ${liveCount} GitHub result${liveCount === 1 ? "" : "s"}`}`
       : cards.length ? `${cards.length} projects · browse by technology` : "Browse selected work";
   }
+}
+
+async function searchGithubProjects(rawQuery) {
+  const query = String(rawQuery ?? "").trim();
+  const sequence = ++state.githubSearchSequence;
+  if (query.length < 2) {
+    state.githubSearchStatus = "idle";
+    state.githubSearchItems = [];
+    if (el.githubLiveResults) el.githubLiveResults.hidden = true;
+    if (el.githubLiveGrid) {
+      el.githubLiveGrid.innerHTML = "";
+      el.githubLiveGrid.setAttribute("aria-busy", "false");
+    }
+    if (el.githubLiveStatus) el.githubLiveStatus.textContent = query ? "Type at least 2 characters to search your public repositories." : "";
+    applyProjectSearch();
+    return;
+  }
+
+  state.githubSearchStatus = "loading";
+  state.githubSearchItems = [];
+  if (el.githubLiveResults) el.githubLiveResults.hidden = false;
+  if (el.githubLiveStatus) el.githubLiveStatus.textContent = "Loading your public GitHub repositories…";
+  if (el.githubLiveGrid) {
+    el.githubLiveGrid.setAttribute("aria-busy", "true");
+    el.githubLiveGrid.innerHTML = Array.from({ length: 4 }, () => '<div class="project-skeleton" aria-hidden="true"><span></span><i></i><i></i><i></i></div>').join("");
+  }
+  applyProjectSearch();
+
+  try {
+    const repositories = await loadPublicGithubRepositories();
+    if (sequence !== state.githubSearchSequence) return;
+    const existingUrls = getRenderedProjectUrls();
+    const matches = repositories
+      .map((repository) => {
+        return { repository, analysis: analyzeRepositoryMatch(repository, query) };
+      })
+      .filter(({ repository, analysis }) => analysis.score > 0 && !existingUrls.has(normalizeRepoUrl(repository.html_url)))
+      .sort((left, right) => {
+        const scoreDelta = right.analysis.score - left.analysis.score;
+        if (scoreDelta) return scoreDelta;
+        const nameDelta = right.analysis.nameWeight - left.analysis.nameWeight;
+        if (nameDelta) return nameDelta;
+        const starDelta = (Number(right.repository.stargazers_count) || 0) - (Number(left.repository.stargazers_count) || 0);
+        if (starDelta) return starDelta;
+        return String(right.repository.updated_at ?? "").localeCompare(String(left.repository.updated_at ?? ""));
+      })
+      .slice(0, 8)
+      .map(({ repository, analysis }) => ({ repository, analysis }));
+
+    state.githubSearchItems = matches;
+    state.githubSearchStatus = "ready";
+    renderGithubSearchResults(matches);
+    if (el.githubLiveStatus) {
+      el.githubLiveStatus.textContent = matches.length
+        ? `${matches.length} public ${matches.length === 1 ? "repository" : "repositories"}, ranked by live match weight`
+        : "No additional public repositories match this search.";
+    }
+    applyProjectSearch();
+  } catch (error) {
+    if (sequence !== state.githubSearchSequence) return;
+    state.githubSearchStatus = "error";
+    state.githubSearchItems = [];
+    if (el.githubLiveGrid) {
+      el.githubLiveGrid.innerHTML = "";
+      el.githubLiveGrid.setAttribute("aria-busy", "false");
+    }
+    if (el.githubLiveStatus) el.githubLiveStatus.textContent = "GitHub is unavailable right now. Try again in a moment or open the GitHub profile.";
+    console.info("Live GitHub project search failed.", error);
+    applyProjectSearch();
+  }
+}
+
+async function loadPublicGithubRepositories() {
+  if (state.githubRepos) return state.githubRepos;
+  if (state.githubReposPromise) return state.githubReposPromise;
+
+  state.githubReposPromise = (async () => {
+    const repositories = [];
+    for (let page = 1; page <= 5; page += 1) {
+      const endpoint = `https://api.github.com/users/Abhishek1061/repos?type=owner&sort=updated&per_page=100&page=${page}`;
+      const response = await fetch(endpoint, {
+        headers: {
+          Accept: "application/vnd.github+json",
+          "X-GitHub-Api-Version": "2026-03-10"
+        }
+      });
+      if (!response.ok) throw new Error(`GitHub repository request failed (${response.status}).`);
+      const pageItems = await response.json();
+      if (!Array.isArray(pageItems)) throw new Error("GitHub returned an unexpected repository response.");
+      repositories.push(...pageItems.filter((repository) => !repository.fork && !repository.archived));
+      if (pageItems.length < 100) break;
+    }
+    state.githubRepos = repositories;
+    return repositories;
+  })();
+
+  try {
+    return await state.githubReposPromise;
+  } catch (error) {
+    state.githubReposPromise = null;
+    throw error;
+  }
+}
+
+function getRenderedProjectUrls() {
+  return new Set([...document.querySelectorAll("#featured-projects .project-link[href], #live-projects .project-link[href]")]
+    .map((link) => normalizeRepoUrl(link.href)));
+}
+
+function normalizeRepoUrl(url) {
+  return String(url ?? "").replace(/\/$/, "").toLocaleLowerCase();
+}
+
+function normalizeSearchText(value) {
+  return String(value ?? "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[_-]+/g, " ")
+    .toLocaleLowerCase();
+}
+
+function analyzeRepositoryMatch(repository, query) {
+  const queryText = normalizeSearchText(query);
+  const queryWords = queryText.split(/\s+/).filter(Boolean);
+  const name = normalizeSearchText(repository.name);
+  const description = normalizeSearchText(repository.description);
+  const language = normalizeSearchText(repository.language);
+  const topics = (Array.isArray(repository.topics) ? repository.topics : []).map(normalizeSearchText);
+  const searchable = normalizeSearchText([repository.name, repository.full_name, repository.description, repository.language, ...topics].join(" "));
+  if (!queryWords.length || !queryWords.every((word) => searchable.includes(word))) {
+    return { score: 0, nameWeight: 0, reasons: [] };
+  }
+
+  const nameHits = queryWords.filter((word) => name.includes(word)).length;
+  const topicHits = queryWords.filter((word) => topics.some((topic) => topic.includes(word))).length;
+  const descriptionHits = queryWords.filter((word) => description.includes(word)).length;
+  const nameWeight = name === queryText
+    ? 52
+    : name.startsWith(queryText)
+      ? 46
+      : nameHits === queryWords.length
+        ? 38
+        : Math.round(28 * nameHits / queryWords.length);
+  const topicWeight = Math.round(24 * topicHits / queryWords.length);
+  const languageWeight = queryWords.some((word) => language.includes(word)) ? 18 : 0;
+  const descriptionWeight = Math.round(12 * descriptionHits / queryWords.length);
+  const updatedAt = new Date(repository.updated_at ?? 0).getTime();
+  const ageDays = Number.isFinite(updatedAt) ? Math.max(0, (Date.now() - updatedAt) / 86400000) : Infinity;
+  const freshnessWeight = ageDays <= 30 ? 4 : ageDays <= 90 ? 3 : ageDays <= 180 ? 2 : ageDays <= 365 ? 1 : 0;
+  const starsWeight = Math.min(4, Math.floor(Math.log2((Number(repository.stargazers_count) || 0) + 1)));
+  const score = Math.min(100, nameWeight + topicWeight + languageWeight + descriptionWeight + freshnessWeight + starsWeight);
+  const reasons = [
+    nameWeight ? `Name +${nameWeight}` : "",
+    topicWeight ? `Topics +${topicWeight}` : "",
+    languageWeight ? `${repository.language} +${languageWeight}` : "",
+    descriptionWeight ? `Description +${descriptionWeight}` : "",
+    freshnessWeight ? `Recent +${freshnessWeight}` : "",
+    starsWeight ? `Stars +${starsWeight}` : ""
+  ].filter(Boolean);
+
+  return { score, nameWeight, reasons };
+}
+
+function renderGithubSearchResults(matches) {
+  if (!el.githubLiveGrid) return;
+  el.githubLiveGrid.innerHTML = matches.map(({ repository, analysis }) => {
+    const topics = Array.isArray(repository.topics) ? repository.topics : [];
+    const technologies = [...new Set([repository.language, ...topics].filter(Boolean))].slice(0, 5);
+    const tags = technologies.map((technology) => `<span class="chip">${escapeHtml(technology)}</span>`).join("");
+    const description = repository.description || "No description yet. Open the repository to explore its README and source.";
+    const updatedDate = repository.updated_at ? new Date(repository.updated_at) : null;
+    const updated = updatedDate && !Number.isNaN(updatedDate.getTime())
+      ? new Intl.DateTimeFormat("en", { month: "short", year: "numeric" }).format(updatedDate)
+      : "Public repository";
+    const fallbackImage = createUniqueRepositoryArtwork(repository);
+    const previewImage = repository.open_graph_image_url || getGithubOpenGraphImage(repository);
+    const analysisReasons = analysis.reasons.map((reason) => `<span>${escapeHtml(reason)}</span>`).join("");
+
+    return `
+      <article class="project-card panel premium-card">
+        <img class="project-image" src="${escapeHtml(fallbackImage)}" data-project-preview="${escapeHtml(previewImage)}" alt="Unique project artwork for ${escapeHtml(repository.name)}, themed around ${escapeHtml(repository.language || topics[0] || "software development")}" loading="lazy" decoding="async" />
+        <div class="project-head">
+          <span class="project-type">GitHub repository</span>
+          <a class="project-link" href="${escapeHtml(repository.html_url)}" target="_blank" rel="noopener noreferrer">Open project ↗</a>
+        </div>
+        <h3>${escapeHtml(repository.name)}</h3>
+        <p class="project-description">${escapeHtml(description)}</p>
+        <div class="project-analysis">
+          <div class="project-analysis-heading"><span>Live match analysis</span><strong>${analysis.score}/100</strong></div>
+          <div class="project-analysis-meter" role="img" aria-label="Weighted relevance score: ${analysis.score} out of 100"><span style="width:${analysis.score}%"></span></div>
+          <p>${analysisReasons}</p>
+        </div>
+        ${tags ? `<div class="chip-list">${tags}</div>` : ""}
+        <div class="project-meta">
+          <span>Updated ${escapeHtml(updated)}</span>
+          <span class="impact-pill">${Number(repository.stargazers_count) || 0} ★</span>
+          ${renderProjectSaveButton(repository.html_url, repository.name)}
+        </div>
+      </article>
+    `;
+  }).join("");
+  el.githubLiveGrid.setAttribute("aria-busy", "false");
+  loadGithubPreviewImages(el.githubLiveGrid);
+  bindVelocityTilt(el.githubLiveGrid);
+}
+
+function getGithubOpenGraphImage(repository) {
+  const owner = repository.owner?.login || String(repository.full_name ?? "").split("/")[0];
+  if (!owner || !repository.name) return "";
+  return `https://opengraph.githubassets.com/1/${encodeURIComponent(owner)}/${encodeURIComponent(repository.name)}`;
+}
+
+function loadGithubPreviewImages(root) {
+  root.querySelectorAll("img[data-project-preview]").forEach((image) => {
+    const preview = image.dataset.projectPreview;
+    if (!preview) return;
+    const remoteImage = new Image();
+    remoteImage.onload = () => {
+      if (image.isConnected) image.src = remoteImage.src;
+    };
+    remoteImage.src = preview;
+  });
+}
+
+function createUniqueRepositoryArtwork(repository) {
+  const name = String(repository.name ?? "Project");
+  const topics = Array.isArray(repository.topics) ? repository.topics : [];
+  const language = String(repository.language || topics[0] || "Open source");
+  const identity = `${repository.full_name ?? name}|${language}|${topics.join("|")}`;
+  const seed = [...identity].reduce((value, character) => (value * 31 + character.codePointAt(0)) >>> 0, 13);
+  const hue = seed % 360;
+  const accent = `hsl(${hue} 82% 64%)`;
+  const secondary = `hsl(${(hue + 72) % 360} 76% 62%)`;
+  const titleText = name.replace(/[-_]+/g, " ");
+  const title = escapeHtml(titleText.length > 22 ? `${titleText.slice(0, 21)}…` : titleText);
+  const languageLabel = escapeHtml(language.toUpperCase().slice(0, 24));
+  const topicLabel = escapeHtml((topics.slice(0, 3).join(" / ") || language).slice(0, 48));
+  const keywords = `${language} ${topics.join(" ")} ${name}`.toLocaleLowerCase();
+  const isStream = /kafka|stream|event|message/.test(keywords);
+  const isInterface = /angular|react|vue|frontend|interface|dashboard|web/.test(keywords);
+  const isData = /analytics|data|python|machine learning|database|sql/.test(keywords);
+  const motif = isStream
+    ? `<path d="M610 410 C710 250 790 520 890 355 S1050 260 1120 335" fill="none" stroke="${accent}" stroke-width="8" stroke-linecap="round"/><circle cx="645" cy="365" r="15" fill="${secondary}"/><circle cx="805" cy="405" r="14" fill="${accent}"/><circle cx="960" cy="350" r="17" fill="${secondary}"/><circle cx="1090" cy="310" r="12" fill="${accent}"/>`
+    : isInterface
+      ? `<rect x="620" y="180" width="460" height="300" rx="22" fill="#0e151e" stroke="${accent}" stroke-opacity=".62" stroke-width="2"/><path d="M620 235h460" stroke="#34404b" stroke-width="2"/><circle cx="650" cy="208" r="7" fill="${accent}"/><circle cx="674" cy="208" r="7" fill="${secondary}"/><rect x="660" y="270" width="150" height="170" rx="12" fill="${accent}" fill-opacity=".15"/><rect x="835" y="270" width="210" height="74" rx="12" fill="${secondary}" fill-opacity=".18"/><rect x="835" y="365" width="210" height="75" rx="12" fill="${accent}" fill-opacity=".12"/>`
+      : isData
+        ? `<path d="M630 450h475" stroke="#46515b" stroke-width="2"/><rect x="670" y="350" width="55" height="100" rx="10" fill="${accent}" fill-opacity=".7"/><rect x="765" y="290" width="55" height="160" rx="10" fill="${secondary}" fill-opacity=".82"/><rect x="860" y="325" width="55" height="125" rx="10" fill="${accent}" fill-opacity=".46"/><rect x="955" y="230" width="55" height="220" rx="10" fill="${secondary}" fill-opacity=".64"/><path d="M665 300 780 245 875 265 1015 190" fill="none" stroke="${accent}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`
+        : `<path d="M645 325 790 235 930 315 1050 215 M790 235v205 M930 315v130 M645 325v125 M790 440h260" fill="none" stroke="#5a6570" stroke-width="3" stroke-linecap="round"/><circle cx="645" cy="325" r="28" fill="${accent}"/><circle cx="790" cy="235" r="32" fill="${secondary}"/><circle cx="930" cy="315" r="25" fill="${accent}" fill-opacity=".72"/><circle cx="1050" cy="215" r="36" fill="${secondary}" fill-opacity=".9"/><circle cx="790" cy="440" r="20" fill="${accent}" fill-opacity=".6"/><circle cx="930" cy="445" r="17" fill="${secondary}" fill-opacity=".65"/>`;
+
+  const dots = Array.from({ length: 8 }, (_, index) => {
+    const x = 70 + ((seed >> (index % 16)) + index * 127) % 1080;
+    const y = 70 + ((seed >> (index % 12)) + index * 61) % 520;
+    return `<circle cx="${x}" cy="${y}" r="3"/>`;
+  }).join("");
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675"><defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#0b1017"/><stop offset="1" stop-color="#18212c"/></linearGradient><radialGradient id="glow"><stop stop-color="${accent}" stop-opacity=".22"/><stop offset="1" stop-color="${accent}" stop-opacity="0"/></radialGradient></defs><rect width="1200" height="675" fill="url(#bg)"/><circle cx="1010" cy="150" r="360" fill="url(#glow)"/><path d="M0 540 1200 120M0 630 1200 210" stroke="#fff" stroke-opacity=".035" stroke-width="2"/><g fill="#dce6ee" fill-opacity=".28">${dots}</g><rect x="70" y="86" width="400" height="42" rx="21" fill="${accent}" fill-opacity=".14" stroke="${accent}" stroke-opacity=".45"/><text x="92" y="114" fill="${accent}" font-size="17" font-family="Space Grotesk, sans-serif" letter-spacing="2">${languageLabel}</text><text x="70" y="540" fill="#f2eee5" font-size="34" font-weight="700" font-family="Manrope, sans-serif">${title}</text><text x="72" y="584" fill="#a7b0b8" font-size="17" font-family="DM Sans, sans-serif">${topicLabel}</text><rect x="555" y="138" width="590" height="390" rx="28" fill="#111820" fill-opacity=".9" stroke="#53606b" stroke-opacity=".5" stroke-width="2"/>${motif}<rect x="78" y="610" width="1040" height="1" fill="#8b98a5" fill-opacity=".2"/><text x="78" y="642" fill="#89949e" font-size="14" font-family="Space Grotesk, sans-serif" letter-spacing="2">ABHISHEK KADAM / PROJECT INDEX</text></svg>`;
+  return `data:image/svg+xml,${encodeURIComponent(svg)}`;
 }
 
 function setupMagneticButtons() {
@@ -260,7 +529,7 @@ function setupHoldToCopy() {
 }
 
 function setupProjectSaving() {
-  [el.featuredProjects, el.liveProjects].forEach((grid) => grid?.addEventListener("click", (event) => {
+  [el.featuredProjects, el.liveProjects, el.githubLiveGrid].forEach((grid) => grid?.addEventListener("click", (event) => {
     const button = event.target instanceof Element ? event.target.closest("[data-project-save]") : null;
     if (!button) return;
     const key = button.dataset.projectSave;

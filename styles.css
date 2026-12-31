@@ -1304,6 +1304,66 @@ h1 {
   line-height: 1.62;
 }
 
+.project-analysis {
+  display: grid;
+  gap: 0.48rem;
+  margin: 0.8rem 1.1rem 0;
+  padding: 0.7rem 0.75rem;
+  border: 1px solid color-mix(in srgb, var(--energy) 28%, var(--line));
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--energy-soft) 52%, var(--surface));
+}
+
+.project-analysis-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  color: var(--muted);
+  font-size: 0.69rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.project-analysis-heading strong {
+  color: var(--energy);
+  font: 700 0.8rem/1 var(--font-technical);
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+
+.project-analysis-meter {
+  height: 5px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--line) 76%, transparent);
+}
+
+.project-analysis-meter span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--energy), var(--accent-strong));
+  transition: width 380ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.project-analysis p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.55rem;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.69rem;
+  line-height: 1.4;
+}
+
+.project-analysis p span + span::before {
+  margin-right: 0.55rem;
+  color: var(--energy);
+  content: "·";
+}
+
 .chip-list {
   display: flex;
   flex-wrap: wrap;
@@ -1595,7 +1655,7 @@ h1 {
   border-radius: 9px;
   background: color-mix(in srgb, var(--skill-tone, var(--accent)) 16%, var(--surface));
   color: var(--skill-tone, var(--accent-strong));
-  font: 800 0.67rem/1 "Space Grotesk", sans-serif;
+  font: 700 0.67rem/1 "Space Grotesk", sans-serif;
   letter-spacing: -0.04em;
 }
 
@@ -1681,7 +1741,7 @@ h1 {
   border-radius: 12px;
   background: var(--accent-soft);
   color: var(--accent-strong);
-  font: 800 0.83rem/1 "Space Grotesk", sans-serif;
+  font: 700 0.83rem/1 "Space Grotesk", sans-serif;
 }
 
 .credential-icon--education {
@@ -1743,7 +1803,7 @@ h1 {
   border-radius: 50%;
   background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--accent) 30%, var(--surface)), var(--surface));
   color: var(--accent-strong);
-  font: 800 0.53rem/1 "Space Grotesk", sans-serif;
+  font: 700 0.53rem/1 "Space Grotesk", sans-serif;
   letter-spacing: 0.03em;
 }
 
@@ -2609,6 +2669,55 @@ h1 {
 }
 
 /* Interactive details inspired by the reference: glide, pull, settle, and respond. */
+:root {
+  --font-body: "DM Sans", sans-serif;
+  --font-display: "Manrope", sans-serif;
+  --font-technical: "Space Grotesk", sans-serif;
+  font-synthesis: none;
+  font-kerning: normal;
+}
+
+body {
+  font-family: var(--font-body);
+  font-optical-sizing: auto;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  letter-spacing: -0.032em;
+  font-optical-sizing: auto;
+}
+
+h1 {
+  letter-spacing: -0.055em;
+  font-weight: 750;
+}
+
+.section-heading h2,
+.contact-card h2 {
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+
+.project-card h3,
+.timeline-role {
+  letter-spacing: -0.025em;
+}
+
+.brand-mark,
+.brand-copy,
+.card-index,
+.eyebrow,
+.metric-value,
+.credential-badge,
+.award-badge,
+.education-node {
+  font-family: var(--font-technical);
+  font-optical-sizing: auto;
+}
+
 .site-nav {
   position: relative;
   gap: 0.18rem;
@@ -2802,6 +2911,40 @@ h1 {
 
 .project-empty[hidden] {
   display: none;
+}
+
+.github-live-results {
+  margin-top: 2.2rem;
+  animation: live-results-in 360ms cubic-bezier(0.2, 0.75, 0.2, 1) both;
+}
+
+.github-live-results[hidden] {
+  display: none;
+}
+
+.github-live-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 0 0 0.85rem;
+}
+
+.github-live-heading h3 {
+  margin: 0;
+  color: var(--ink);
+  font-size: clamp(1.22rem, 2vw, 1.55rem);
+}
+
+.github-live-heading p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+@keyframes live-results-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 .project-grid[aria-busy="true"] {
@@ -3065,8 +3208,18 @@ h1 {
     flex: 1 1 130px;
   }
 
+  .project-search.is-open .project-search-toggle span {
+    display: none;
+  }
+
   .project-skeleton {
     grid-column: 1;
+  }
+
+  .github-live-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 0.2rem;
   }
 }
 
@@ -3086,6 +3239,10 @@ h1 {
   }
 
   .project-save.is-saved {
+    animation: none;
+  }
+
+  .github-live-results {
     animation: none;
   }
 
